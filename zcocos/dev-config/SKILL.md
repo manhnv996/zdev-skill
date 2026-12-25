@@ -1,6 +1,6 @@
 ---
 name: dev-config
-description: "Tạo mới hoặc cập nhật JSONConfig cho BidaMobile (Cocos 2dx JS): đọc file JSON, tạo/sync class kế thừa BaseJSONConfig, đăng ký vào ConfigMgr.js và project.json. Dùng khi tạo config mới hoặc khi designer thay đổi format JSON."
+description: "Tạo mới hoặc cập nhật JSONConfig cho BidaMobile (Cocos 2dx JS): đọc file JSON, tạo/sync class kế thừa BaseJSONConfig, đăng ký vào ConfigMgr.js và project.json; và đồng bộ file config trong res/config/json theo bản của server. Dùng khi tạo config mới, khi designer / server thay đổi format JSON, hoặc khi cần chép config mới của server về client (\"cập nhật config từ server\", \"config client có khớp server không\")."
 argument-hint: "[tên-feature | đường dẫn .json | đường dẫn .json + đường dẫn .js (cho update)]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit
@@ -15,6 +15,38 @@ Tạo hoặc cập nhật `{Prefix}JSONConfig.js`. **Xác định flow trước:
 2. Nếu chỉ có tên feature hoặc `.json`, sau khi xác định được `jsPath` ở Bước 0 → glob/check file tồn tại:
    - File JS **chưa có** → **Flow A: Tạo mới** (Bước 0 → 5)
    - File JS **đã có** → **Flow B: Cập nhật** (Bước U)
+3. Yêu cầu là lấy config mới của server về client, không đụng class JSONConfig → **Flow C: Đồng bộ từ server**
+
+---
+
+## Flow C: Đồng bộ file config từ server
+
+> `res/config/json/` là bản copy 1-1 từ server: client không tự sửa, không tự thêm key. Flow này chép bản mới của server về, chỉ khi code client hiện tại vẫn đọc đúng.
+
+**Khi nào chạy lại:** chép một lần lúc bắt đầu feature là chưa đủ — server còn sửa file trên cùng nhánh build. Chạy lại khi
+nhánh server có commit mới sửa file client đang chép (`git -C <Server> log --oneline origin/<nhánh> -- conf/json/<path>`), và
+trước mỗi lần push / bàn giao QA của feature dùng file đó. Đọc bản server bằng `git show origin/<nhánh>:conf/json/<path>`
+(sau `git fetch`), không pull / checkout repo server: user có thể đang chạy server local từ thư mục đó.
+
+1. **Nguồn:** repo server `D:\workspace\BidaMobile\Server`, nhánh ứng với build (không chắc thì hỏi user). Bản chuẩn là `conf/json/<path>`; đối chiếu thêm `buildGitlab/QC1/conf/json/<path>`. `conf/` khác QC1 → mặc định lấy `conf/`, ghi chỗ khác vào báo cáo. `buildGitlab/LIVE` là bản đang chạy live, không dùng làm nguồn cho build mới.
+2. **Phạm vi:** client đọc file nào thì chép file đó — chỉ file đã có trong `res/config/json/` (của feature đang làm, hoặc theo yêu cầu). File mới của server mà client không đọc thì không thêm.
+   - Feature cần đọc **key mới** của file đã có (vd trần / lượt mà design ghi "config được"): chép file theo flow này, rồi Flow B thêm getter. Không hardcode số đó, không nhờ server gửi qua gói tin.
+   - Server có bản A/B của file (`conf/json/abtesting/testconfig/<test>/<A|B>/<path>`): so giá trị các key client đọc với bản chính; khác thì báo user (client chỉ có 1 bản).
+3. **So nội dung** (parse JSON, bỏ qua BOM và kiểu xuống dòng). Khác nhau thì phân loại từng file:
+
+   | Thay đổi của server | Làm gì |
+   |---|---|
+   | Chỉ đổi giá trị (quà, balance, giờ, phần trăm) | Chép nguyên file |
+   | Thêm trường mà client không đọc (chỉ server dùng) | Chép nguyên file |
+   | Đổi tên / bỏ / đổi kiểu trường client đang đọc; đổi cấu trúc (dạng key, mảng ↔ object) — code hiện tại sẽ đọc sai hoặc crash | **Không chép.** Báo user: file, trường, chỗ code đọc. Cần Flow B sửa class JSONConfig trước rồi mới chép; nhắc lại ở các lần đồng bộ sau |
+
+   Client đọc trường nào: `rg` tên trường trong class JSONConfig của file đó và trong `src/` của feature.
+4. **Chép nguyên byte** (`cp`), không sửa tay, không format lại; parse thử file sau khi chép. Git có `core.autocrlf` nên cảnh báo đổi xuống dòng là bình thường.
+5. **Kiểm:** `git diff -w --ignore-cr-at-eol <file>` chỉ còn thay đổi của server. Mở GUI dùng config đó trên simulator khi có thể.
+   Lưu ý: chạy simulator thì `ConfigMgr.setConfig` ghi config server gửi xuống thẳng vào file trong `res/config/json` (thường gộp
+   thành 1 dòng). File config "modified" mà không phải do Flow C → so parse với `HEAD`, giống thì `git checkout -- <file>`; không
+   commit bản gộp dòng — nếu cần cập nhật thì chép lại nguyên byte từ repo Server.
+6. **Báo cáo:** file đã chép (thay đổi chính, ảnh hưởng tới hiển thị của client), file không chép vì đổi format, file mà `conf/` khác QC1.
 
 ---
 

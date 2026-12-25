@@ -34,6 +34,8 @@ Trong default sync mode, được implement ngay các thay đổi safe sync:
 - Cập nhật parent path/binding để `syncAllChild` map đúng node hiện có.
 - Bind node mới nhưng chưa gắn logic mới nếu hành vi chưa rõ.
 - Rà lại `Utility.setTextBtn*` cho text trong `btn_*` khi texture nút đổi (xem Bước 2).
+- Giữ cỡ node và 4 mép khi code đổi ảnh cho node 9-slice (xem Bước 2).
+- Đổi lời gọi scale gốc màn cho khớp canvas của art — 1136 hay 1280 (xem Bước 2).
 
 Phải dừng và đưa vào proposal để user confirm trước khi implement:
 
@@ -180,6 +182,8 @@ Node tree sync là bước bắt buộc của default sync mode trong phase ghé
 
 Sau khi đã có danh sách UI JSON cần sync, rà folder textures dùng cho feature.
 
+Nếu feature có `docs/modules/{feature}/art/art-map.json` và `art-intake.md` (do `dev-art-intake` tạo khi chuẩn hóa gói art): đọc trước. Trong đó đã ghi sẵn từng ảnh thuộc nhóm trạng thái / biến thể / ngôn ngữ nào và node dự kiến dùng, dùng làm điểm xuất phát cho phần rà dưới đây. Vẫn đối chiếu lại với `.json` thật — user có thể đã gắn khác bảng.
+
 Đường dẫn mặc định:
 
 - Nếu UI JSON ở `res/content/{feature}/` thì textures thường ở `res/content/{feature}/textures/`.
@@ -276,6 +280,7 @@ Utility.reloadImageTexture(this.imageBg2, BASE + "mg_task_bg_" + suffix + ".png"
 ```
 
 - Không nhầm texture state với ảnh text localize. Texture state dùng `LOCAL_TEXTURE` và không gọi `fr.Localization.resByLang` trừ khi bản thân texture cũng là ảnh text theo ngôn ngữ.
+- Texture theo biến thể (theme của từng event, tier…): ánh xạ key → tên ảnh bằng `switch` / bảng tra tường minh trong Util. Không ghép tên file trực tiếp từ key của server / config, kể cả khi tên ảnh tình cờ trùng key — đổi key hoặc thêm event là gãy ngầm, người bảo trì không nhìn ra quan hệ đó.
 
 ### Trường hợp texture nút đổi — rà lại màu chữ trong button
 
@@ -295,6 +300,28 @@ Với mỗi node text nằm trong `btn_*`, đối chiếu 2 điều kiện (bả
 
 Cả 4 case đều suy được từ `.json` nên thuộc safe sync, không cần hỏi confirm. Chỉ đưa vào `Cần confirm` khi 2 điều kiện mâu thuẫn nhau (vd nút vẫn là common nhưng art đã set outline riêng cho text).
 
+### Trường hợp node 9-slice đổi ảnh lúc chạy
+
+`Utility.reloadImageTexture` đặt cỡ node về **cỡ gốc của ảnh**. Node bật 9-slice thường có cỡ trong file UI khác cỡ ảnh (ô điểm kéo dài, nền mốc, khung thanh), nên đổi ảnh xong node co lại; và các bản theme / trạng thái lệch nhau vài px thì vùng giữa 9-slice của ảnh cũ có thể vượt ra ngoài ảnh mới.
+
+- Tìm trong `.json` các node có `Scale9Enable` mà code đổi ảnh theo theme / trạng thái → không gọi thẳng `Utility.reloadImageTexture`.
+- Đọc `getVirtualRendererSize()` + `getCapInsets()` và cỡ node **trước** khi đổi; sau khi đổi tính lại vùng giữa theo ảnh mới (giữ bề rộng 4 mép) rồi `setCapInsets` + `setContentSize` về cỡ cũ. Mẫu: `AccumulateTokenSpendInEventUtil.reloadScale9Texture`.
+- Node không bật 9-slice mà các bản ảnh cùng cỡ thì gọi `Utility.reloadImageTexture` như thường.
+- `node --check` không bắt được lỗi này — phải nhìn trong game.
+
+### Art xuất theo màn 1280 — scale gốc màn bằng `scaleBgrToFitScreen2`
+
+Màn thiết kế của client là 1136×640. Art mới xuất theo canvas **1280×640** (`canvas` trong `manifest.json` / `gui_manifest.json` của gói art; hoặc nền màn rộng hơn 1136).
+
+| Canvas của art | Gọi trong `ctor` của màn | Tỉ lệ |
+|---|---|---|
+| 1136 (feature cũ) | `Utility.scaleBgrToFitScreen(this.imageBg)` | `min(1, winSize.width / 1136)` |
+| 1280 | `Utility.scaleBgrToFitScreen2(this.imageBg)` | `min(1, winSize.width / 1280)` |
+
+Gọi bản 1136 cho art 1280 thì khung tràn mép màn 16:9: mép khung và nút đóng bị cắt. File UI vẫn giữ node gốc 1136×640 và tọa độ 1:1 theo mockup; chỉ đổi lời gọi scale. Thuộc safe sync. Ví dụ: `HeistEventMainGui`, `ATSEventMainGui`.
+Widget nhúng vào màn của feature cũ (thanh gọn, icon sảnh) mà art cũng vẽ trên canvas 1280 → đưa vào `Cần confirm`: màn chứa nó đang theo hệ 1136, có cần thu widget theo tỉ lệ 1136 / 1280 không.
+Widget nhúng đổi cỡ sau khi gắn art (khung rộng hơn ảnh mượn) → soát lại vị trí trong **từng** màn chứa (bảng layout trong Util, vd `LOBBY_ICON_LAYOUT`): không che logo, nút, đồng hồ của màn đó. Không mở được màn chứa trong simulator thì ghi rõ là chưa xem.
+
 ## Bước 3: Kiểm tra asset/resource
 
 Sau khi sync node:
@@ -311,6 +338,8 @@ Tối thiểu:
 - Dùng `rg` để đảm bảo không còn reference tới node cũ bị đổi tên.
 - Dùng `rg` để kiểm tra code không còn hardcode trực tiếp các ảnh text localize dạng `_en.png`, `_th.png`, `_mm.png` cho những node vừa chuyển.
 - Nếu có texture `btn_*` thay đổi, `rg "setTextBtn"` trong feature rồi đối chiếu lại với `.json` theo bảng ở Bước 2.
+- `rg "scaleBgrToFitScreen"` trong feature: bản gọi khớp canvas của art (1136 → `scaleBgrToFitScreen`, 1280 → `scaleBgrToFitScreen2`).
+- Node 9-slice đổi ảnh lúc chạy: sau khi đổi, cỡ node vẫn bằng cỡ trong `.json` (xem trong game).
 - Nếu có dev server/engine flow sẵn có và user yêu cầu, chạy manual smoke theo màn hình đó.
 
 Khi báo kết quả:

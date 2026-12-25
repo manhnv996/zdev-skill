@@ -12,7 +12,7 @@ Reference bắt buộc cho operation phase `excel-commit` của `dev-languagetoo
 |-----|--------|-------|
 | A (1) | `Key` | Key string dùng trong code |
 | B (2) | `vi` | Tiếng Việt — **phải có dấu đầy đủ** |
-| C (3) | `en` | Tiếng Anh |
+| C (3) | `en` | Tiếng Anh — **agent tự dịch** (user đưa sẵn thì dùng bản của user) |
 | D (4) | `mm` | Myanmar — **agent tự dịch** |
 | E (5) | `thai` | Thai — **agent tự dịch** |
 | F (6) | `es` | **Copy từ `en`** |
@@ -23,23 +23,36 @@ Reference bắt buộc cho operation phase `excel-commit` của `dev-languagetoo
 | K (11) | `id` | **Copy từ `en`** |
 | L (12) | `tr` | **Copy từ `en`** |
 
-> **Quy tắc:** mọi key mới/update phải điền **đủ 12 cột**, không để trống chờ translator.
-> - `mm`, `thai`, `cn`: agent tự dịch từ VI/EN. Bám thuật ngữ đã dùng trong file — search vài key gần nghĩa ở cùng cột để lấy cách gọi chuẩn (vd `shop` → `ဆိုင်` / `ร้านค้า` / `商店`).
+> **Quy tắc:** mọi key mới/update phải điền **đủ 12 cột**. Agent tự dịch và tự chốt, không dừng hỏi xác nhận, không để trống chờ người dịch, không nhắc "nhờ người dịch xác nhận".
+> - `en`, `mm`, `thai`, `cn`: agent tự dịch từ VI. Bám thuật ngữ đã dùng trong file — search vài key gần nghĩa ở cùng cột để lấy cách gọi chuẩn (vd `shop` → `ဆိုင်` / `ร้านค้า` / `商店`).
 > - `cn2`: bản phồn thể của `cn`. Nếu không chắc cách chuyển thì copy nguyên `cn`.
-> - `es`, `ru`, `in`, `id`, `tr`: dùng nguyên text tiếng Anh.
->
-> Chỉ để trống khi user nói rõ là để translator điền sau.
+> - `es`, `ru`, `in`, `id`, `tr`: dùng nguyên text tiếng Anh, không dịch riêng.
+> - Sau cột L còn cột M `ar` (cũ, export ra `lang_ar.json`): key mới để trống, trừ khi user yêu cầu.
 
 ### Xuống dòng — dùng `\n`, KHÔNG dùng newline thật
 
 Ô Excel phải chứa **2 ký tự** `\` + `n`, không được chứa ký tự xuống dòng thật (LF/CR).
-Tool export đọc `\n` rồi mới sinh ra newline trong `lang_*.json`; newline thật trong ô sẽ ra kết quả khác
-và code không hiểu.
 
 | | Ô Excel | `lang_vi.json` |
 |---|---|---|
-| ✅ Đúng | `Sự kiện đã kết thúc.\nHãy quay lại sau nhé` | `"...kết thúc.\\nHãy..."` |
+| ✅ Đúng | `Sự kiện đã kết thúc.\nHãy quay lại sau nhé` | `"...kết thúc.\nHãy..."` (một `\`: escape xuống dòng của JSON) |
 | ❌ Sai | ô có Alt+Enter (LF thật) | — |
+
+### Ô Excel là thân của một chuỗi JSON
+
+Export (`language_tool/excel_to_json.ps1`, cũng như `ExcelToJson.exe` cũ) ghép nguyên văn ô vào `"key":"<ô>"` rồi đọc
+lại bằng Newtonsoft, nên escape trong ô được hiểu theo JSON:
+
+| Trong ô | Ra khi chạy game |
+|---|---|
+| `\n` | xuống dòng |
+| `\"` | dấu `"` |
+| `\\` | dấu `\` |
+| `🎁` | emoji 🎁 (json ghi thẳng emoji) |
+| `"` đứng riêng, hoặc `\` không theo sau bởi `n " \ / u t r b f` | JSON hỏng: export báo `STOP` |
+
+Vì vậy text có dấu nháy phải ghi vào ô là `\"`, có dấu `\` thật phải ghi là `\\`. Hàng có key hoặc text rỗng / chỉ
+có dấu cách thì export bỏ qua; key trùng được giữ nguyên thứ tự dòng.
 
 Đối chiếu nhanh bằng row có sẵn: `hawkwings_increament_exp`, `dice_roll_combo_description_sanh_nho`,
 `spinball_noti_getgift` — cả 3 đều dùng `\n`.
@@ -192,7 +205,7 @@ for ($r = $startRow; $r -le ($startRow + $rows.Count - 1); $r++) {
 }
 ```
 
-Bất kỳ ô nào ra `(TRONG)` đều là fail, trừ khi user đã nói rõ để translator điền sau.
+Bất kỳ ô nào ra `(TRONG)` trong 12 cột đều là fail (agent tự dịch, không có trường hợp để trống chờ người dịch).
 
 Quét thêm ký tự xuống dòng thật — `(TRONG)` không bắt được lỗi này:
 

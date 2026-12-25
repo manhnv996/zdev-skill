@@ -1,6 +1,6 @@
 ---
 name: dev-mock
-description: Use when creating or updating BidaMobile dev-only fake data, mock test cases, mock flows, Cheat.js triggers, or QA flows for Cocos2d-x JS features/events without packing mock code into project.json, CDN, or APK.
+description: Use when creating or updating BidaMobile dev-only fake data, mock test cases, mock flows, Cheat.js triggers, or QA flows for Cocos2d-x JS features/events without packing mock code into project.json, CDN, or APK. Also shoots and keeps the latest screenshot of every mock case screen in docs/modules/{feature}/screens/ (overwrite, gallery, diff against the previous shot), and records effect GIFs (fly / count-up / sequence animations a still image cannot show) in screens/video/ - use when asked to shoot / re-shoot / refresh UI screenshots or record an effect ("chụp lại giao diện", "chụp màn hình mock", "ảnh màn hình feature", "quay video hiệu ứng", "quay gif").
 argument-hint: "[tên feature | simulator/devmock/{feature} | docs/modules/{feature} | src feature folder]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash
@@ -40,6 +40,9 @@ Mục 1 là **bắt buộc và đầy đủ**: feature có bao nhiêu `cmdReceiv
 ## When to Use
 
 Dùng khi user muốn tạo/thêm/cập nhật fake data test case, mock flow, mock server data/load-info/action, tách mock khỏi `Cheat.js`, tạo scenario matrix, hoặc test UI flow bằng cheat key mà không đưa mock vào CDN/APK.
+
+Cũng dùng để **chụp / chụp lại ảnh màn hình** các case của mock (mục "Ảnh màn hình" bên dưới): sau khi code UI, sau khi sửa bug UI, hoặc khi user muốn xem bản mới nhất có ảnh hưởng giao diện không.
+Và để **quay GIF hiệu ứng** (mục "Video hiệu ứng"): phần design mô tả bằng chuyển động / thời gian mà ảnh tĩnh không cho thấy.
 
 Không dùng cho unit test tự động hoặc server integration test thật.
 
@@ -132,7 +135,9 @@ Bỏ field khỏi `data` **không** mất khả năng ghi đè — `DEFAULTS` v�
 4. **Đọc [references/file-templates.md](references/file-templates.md)**, rồi tạo `{feature}-mock.md`, `{Feature}Mock.js`, `mock-default.json` theo đúng khuôn đó; copy `mock-default.json` thành `mock-current.json` local để test ngay.
 5. Wire: thêm entry `"{feature}": { "script": "{feature}/{Feature}Mock.js", "exportName": "{Feature}Mock" }` vào `simulator/devmock/devmock-index.json`. **Không** sửa `Cheat.js` — trừ khi cần đổi phím trigger (`m` / `n` gọi `DevMockLoader.runFromConfig("{feature}")`); không đổi phím thì tester chuyển feature bằng field `"feature"` trong config của feature đang gắn phím.
 6. Khi thêm `dataId`/`flowId` vào mock đã có, **cập nhật đủ 3 nơi trong cùng lượt**: `{Feature}Mock.js`, `mock-default.json` (`_validDataIds`/`_validFlowIds` + note), `{feature}-mock.md` (bảng flow + scenario matrix). `mock-current.json` local của tester không cần sửa — nhắc tester copy lại từ default nếu muốn thấy note mới.
-7. Dừng ở Phase 1 (test bằng phím). Cuối output được **đề xuất 1 dòng** Phase 2, không tự làm — xem mục dưới.
+7. **Chụp ảnh màn hình** các case có GUI (mục "Ảnh màn hình"): thêm / sửa entry trong `docs/modules/{feature}/screens/screens.json` cho màn vừa làm, chạy script, soát ảnh.
+   Design có hiệu ứng chuyển động (bay, đếm số, chuỗi nhiều bước) → thêm entry `videos` và quay GIF trong cùng lượt (mục "Video hiệu ứng").
+8. Dừng ở Phase 1 (test bằng phím). Cuối output được **đề xuất 1 dòng** Phase 2, không tự làm — xem mục dưới.
 
 ## UI test trên device (Phase 2 — chỉ khi được yêu cầu)
 
@@ -173,6 +178,49 @@ Thiếu hai dòng này là tester sửa xong không thấy gì đổi và tưở
 
 Ngoài ra nếu mock gọi `Util.reset()` mỗi lần chạy, kiểm tra xem `reset()` có xoá state nào mà mock cần giữ không (tham chiếu node đang hiển thị, trạng thái tích luỹ...). Giữ lại quanh `reset()` giống cách giữ các giá trị tích luỹ khác.
 
+## Ảnh màn hình (screens)
+
+Mỗi feature giữ **ảnh mới nhất của từng trạng thái màn hình** trong `docs/modules/{feature}/screens/` (gitignore, chỉ
+trên máy): user soát giao diện ở đó và nhắn sửa theo tên ảnh. **Bắt buộc đọc [references/screens.md](references/screens.md)**
+trước khi tạo / sửa `screens.json`.
+
+- Mục lục `screens.json`: mỗi ảnh = `setup` (case mock qua `DevMockLoader.run` với option tường minh + hàm mở GUI thật) →
+  `wait` (node chỉ có ở trạng thái đó) → `cleanup` (`flow_restore`, đóng GUI). Trạng thái cần ván thật → `"manual": true`.
+- Chụp: `py -3 .claude/skills/dev-mock/scripts/shoot_screens.py {feature} [--only "glob"] [--update vN] [--restart]`
+  (`--restart` khi vừa sửa `src/`). Script so với
+  ảnh cũ trước khi ghi đè và báo `new` / `changed x%` (kèm ảnh diff) / `same` / `failed`, sinh lại `screens.md`.
+- **Khi nào chụp:** cuối Workflow (bước 7) cho màn vừa làm; sau khi sửa một màn có trong mục lục (fix bug, chỉnh art);
+  khi user gọi chụp lại (`/dev-mock {feature} chụp lại`, có thể kèm tên ảnh / update).
+- Ảnh `new` / `changed` phải được xem (Read ảnh) trước khi báo xong. `changed` ở màn không hề sửa → báo user kèm ảnh diff.
+  Màn có mockup / demo của art: so từng vùng theo `references/shot-review.md` của `dev-ui-layout`, Read ảnh toàn màn không đủ.
+- Tổ chức theo màn hình hiện tại, không theo bản update (update là trường để lọc); tên ảnh cố định, chụp lại là ghi đè.
+
+## Video hiệu ứng (GIF)
+
+Ảnh tĩnh không cho thấy chuyển động. Khi design mô tả một hiệu ứng bằng **đường đi, thời gian, số lượng hay thứ tự** thì quay
+GIF song song với ảnh, cùng mục lục `screens.json` (mảng `videos`), cùng script, cùng gallery `screens.md`.
+**Bắt buộc đọc mục "Video hiệu ứng" của [references/screens.md](references/screens.md)** trước khi thêm entry.
+
+| Quay GIF khi | Ví dụ |
+|---|---|
+| Vật bay từ A tới B (điểm đầu / cuối, cỡ, góc xoay, lớp vẽ) | hạt token bay từ nút chơi vào icon, quà bay vào túi |
+| Số lượng / nhịp đổi theo dữ liệu | số hạt theo số token, số lần lóe khi qua nhiều mốc |
+| Chuỗi nhiều bước có thứ tự | hạt bay → vòng chạy → qua mốc lóe → đổi trạng thái "NHẬN QUÀ" |
+| Thời gian design ghi bằng số | "0,6 giây", "chậm dần", "nhún 1,2–1,6 giây / nhịp" |
+
+Không quay: trạng thái tĩnh (đã có ảnh), hiệu ứng lặp mãi không đổi (tia sáng xoay) — một ảnh là đủ.
+
+- **Thư mục / tên:** `docs/modules/{feature}/screens/video/{bề mặt}-{thao tác}.gif` (vd `video/th-roll-1.gif`,
+  `video/rh-dig-all.gif`); mỗi trường hợp design phân biệt (thao tác khác, nguồn khác, số lượng khác) là 1 GIF. Tên cố định,
+  quay lại là ghi đè. Script tự thêm bản chậm `{tên}-slow3x.gif`.
+- **Cách quay** (script làm): dựng trạng thái trước hiệu ứng (`setup` như ảnh) → `cc.director.getScheduler().setTimeScale(0.2)`
+  → chạy `trigger` (thường là giả lập gói tin bằng mock) → chụp liên tục bằng cocos-sim `shot` trong một `do` → trả timeScale về 1
+  → ghép GIF bằng Pillow, mỗi khung dài = thời gian thật giữa 2 lần chụp × timeScale (GIF chạy đúng tốc độ trong game).
+- **Chạy:** `py -3 .claude/skills/dev-mock/scripts/shoot_screens.py {feature} --only "video/*"`; `--no-video` để chỉ chụp ảnh.
+- **Soát:** mở GIF (Read từng khung) và kiểm đúng thứ design mô tả: khung đầu (vật đè khít điểm xuất phát, cùng cỡ / góc),
+  khung giữa (vật nằm trên mọi lớp, không bị nút / panel che), khung cuối (đúng đích, trạng thái sau hiệu ứng), số vật bay.
+  GIF ~10 khung / giây nên giật hơn trong game — đánh giá đường đi, không đánh giá độ mượt.
+
 ## Verify
 
 - `node --check simulator/devmock/{feature}/{Feature}Mock.js` (và `src/gamemgr/Cheat.js` nếu có đổi phím).
@@ -189,6 +237,10 @@ Ngoài ra nếu mock gọi `Util.reset()` mỗi lần chạy, kiểm tra xem `re
 - Bấm phím cheat local dev: đổi `dataId`, save, bấm lại → thấy đổi mà không cần restart.
 
 ## Common Mistakes
+
+- Mô tả hiệu ứng bằng lời / ảnh tĩnh cho user duyệt khi design ghi chuyển động → quay GIF (mục "Video hiệu ứng").
+- Quay GIF bằng cách chụp liên tục ở tốc độ thật → chỉ được 2–3 khung / giây, mất gần hết chuyển động; phải làm chậm game (`timeScale`).
+- Đặt chung một nguồn / một số lượng cho mọi thao tác khi design phân biệt (vd "Quay 1 lần" và "Quay hết vòng") → mỗi trường hợp một GIF để user so.
 
 - Dùng comment `//` trong JSON làm `JSON.parse` lỗi. Dùng key `_help`, `_validDataIds`.
 - Generate `mock-default.json` bằng `json.dumps` → mất hết dòng trống phân nhóm. Viết tay hoặc chỉ sửa đúng chuỗi cần đổi.

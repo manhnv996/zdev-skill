@@ -1,36 +1,153 @@
 ---
 name: dev-godot-config
-description: Use when creating or updating typed JSON configuration classes, getters, schema mappings, registration, or config tests for a BidaMobile Godot feature.
-argument-hint: "[feature id | JSON path | JSON path + config script path]"
-user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Edit, Bash
+description: Use when creating or updating a typed BaseJSONConfig class for a feature's JSON config in the BidaMobile Godot client, porting a Cocos JSONConfig class or config file, or adapting an existing Godot config class to a changed JSON format.
 ---
 
-# Godot JSON Config
+# dev-godot-config
 
-Create and update typed `BaseJSONConfig` loaders without coupling feature paths to their data model. Support both singleton sources and same-schema source families.
+**Mặc định `mode: auto` trên cả Claude và Codex:** AI tự chọn theo gate, ghi quyết định và tiếp tục; chỉ chờ duyệt khi user yêu cầu `interactive` rõ ràng. Quyền/phạm vi user đã cấp thắng gate mặc định: làm đúng phần đã cho phép, không hỏi lại. Chưa có quyền hoặc thiếu nguồn thì giữ phương án an toàn, ghi task bị hoãn và làm phần độc lập. Áp dụng `AGENTS.md` đã có trong ngữ cảnh; chỉ mở khi chưa biết hoặc đã đổi. Skill/reference cùng bộ lấy từ skill root thực đang đọc.
 
-## Resolve first
+Tạo hoặc cập nhật typed config bằng `BaseJSONConfig` (`game/framework/base/base_json_config.gd`, README base mục 3, 6). Godot không dùng `ConfigMgr`, `project.json`, `getInstance()`: module giữ một instance và gọi `init_with_file` trong `on_init`.
 
-1. Resolve the exact approved source root from the approved feature spec or from an explicitly supplied config script path, together with feature ID, JSON path(s), feature-registration flow, ownership/cache lifecycle, and caller tests. Never derive a runtime folder or source root from `feature_id`. If an approved feature spec supplies schema/API, use it; otherwise propose the schema and typed getters for confirmation.
-2. **Existing-file audit:** before either route, inspect existing loader, JSON fixtures, registrations, getters, callsites, and tests. Report unexpected JSON drift before editing.
-3. Read [canonical loader pattern](references/json-config-pattern.md), [schema-diff workflow](references/schema-diff-workflow.md), and [GUT config tests](references/config-test-pattern.md) for the applicable work.
+## Chọn flow
 
-## Create
+- Class `.gd` cho file JSON đó chưa có → **Flow A: tạo mới**.
+- Đã có → **Flow B: cập nhật** theo JSON mới.
 
-1. Confirm the JSON schema, required versus optional fields, defaults, and public getters.
-2. Classify each source as either a singleton schema or a same-schema family. Different schemas or parsing behavior get separate top-level loader files. A family such as per-level maps gets one loader class and one caller-owned instance per source path; source count does not determine loader-script count.
-3. Implement transactional `init(data) -> Error`, `read_config()`, and typed accessors. Use the canonical singleton for a singleton source. For a family, omit the static singleton wrapper, add bind-once source metadata, and forbid retargeting an instance after it is bound.
-4. Keep path selection/constants, registration, keyed instance cache, and reset ownership outside loaders. Register every relative path before binding/loading it. Use `get_instance(true).pre_init("", path)` for singletons; use `Loader.new()` plus the family bind API for same-schema sources.
-5. Do not append to `_list_json`, `_list_skill_json`, `_list_json_new`, `_list_json_new2`, or `_list_json_new3`.
-6. Add isolated GUT coverage for valid data, defaults, malformed/missing data, registration, reload, and reset. A family suite must also prove two simultaneous paths have independent data/reload state, reject retargeting, and are all reset by their owner.
+## Chế độ
 
-## Update
+`interactive` (chỉ khi user yêu cầu): trình bảng field + getter (Flow A) hoặc bảng diff (Flow B), chờ user chốt. `auto` (mặc định, hoặc prompt có `mode: auto`): tự chọn theo bảng gate, ghi `## Quyết định của agent` vào cuối `dev-status.md` của feature (chưa có thì vào báo cáo).
 
-1. Produce a schema diff (added, changed, removed fields), affected getters/callsites, migration/default plan, and test impact before editing.
-2. An approved feature spec takes precedence. For a destructive API change such as removing a getter, stop for explicit confirmation after the audit; do not hide it behind an unapproved compatibility shim.
-3. Make the smallest confirmed parser/getter/callsite/test change. Preserve loaded data until a new parse validates, then run the focused GUT suite.
+## Gate
 
-## Completion
+| ID | Quyết định | Tự chọn khi auto | Bằng chứng | Rủi ro |
+|---|---|---|---|---|
+| C1 | id, tên class, chỗ đặt | id = snake_case prefix module gốc (`HawkEyesModule` → `hawk_eyes`). Port: **giữ nguyên tên class gốc** (`XxxRewardJSONConfig`), file `data/<snake_case tên class>.gd`. Feature mới: `<Prefix>Config` ở `data/<id>_config.gd` | tên class gốc | thấp |
+| C2 | Field và getter | Spec mục config nếu có (không đề xuất lại). Không có spec: mỗi getter gốc một hàm snake_case cùng nghĩa, **cùng fallback** | `*JSONConfig.js`, nơi gọi getter | thấp |
+| C3 | Dữ liệu sai dạng | `init` trả `ERR_INVALID_DATA` khi gốc không phải Dictionary/Array hoặc thiếu khoá mà gốc bắt buộc. Từng giá trị thì đổi kiểu và fallback như gốc (`parseFloat(x) \|\| 0` → `0.0`), không chặt hơn gốc: một giá trị lạ không được làm hỏng cả config | `readConfig` gốc | thấp |
+| C4 | Phụ thuộc ngoài feature (biến toàn cục như `gc.PAYMENT_TYPE`, hằng của Util, enum của module khác như `PMSeaDefine`) | Getter nhận tham số thay cho biến toàn cục. Hằng, enum chưa có trong base thì chép vào class config hoặc Util của feature, kèm nguồn, ghi gap "thay khi base có" | `file:dòng` | thấp |
+| C5 | Flow B: field bị xoá hoặc đổi kiểu | Giữ getter đang được gọi, trả default, ghi gap. Không xoá hàm khi chưa grep hết nơi gọi | grep | trung bình |
+| C6 | Số design ghi "config được" có trong config server mà client chưa có file đó | `auto`: tự quyết, thường là chép file từ server về (mục "Nguồn JSON", nguồn server) rồi tạo class (Flow A), ghi quyết định. `interactive`: hỏi user trước. Client đã có file thì không cần hỏi: chép lại file rồi Flow B thêm getter. Không hardcode số đó, không xin server thêm field gói tin | `Server/conf/json/<đường>` | thấp |
 
-Report paths changed, registrations, schema/API decisions, caller audit, test commands/results, and unresolved drift. Never place `CONFIG_PATH` or `register_config()` in a config subclass.
+## Feature chưa có folder
+
+Chạy `python -B tools/feature/new_feature.py <id> --title "<tên>"` trước để có khung (Task 1 của plan `dev-godot-feature`), rồi mới đặt config vào. Không tạo `scripts/[<nhóm>/]<id>/` bằng tay: generator từ chối id đã có folder, vì folder có sẵn có thể là code cũ.
+
+Khung vừa sinh còn phần mẫu (popup, cmd giả, `config.json` mẫu). Việc chỉ là config thì không dọn: module và test sinh ra đang dùng chúng. Ghi vào báo cáo phần mẫu còn lại để task khung của `dev-godot-feature` dọn.
+
+## Nguồn JSON
+
+- **Port:** file ở `C/res/config/json/<đường>.json` (`C/` theo mục "Nguồn code gốc" của `dev-godot-feature`). Feature ở nhánh khác thì `git -C C show <nhánh>:res/config/json/<đường>.json > game/scripts/[<nhóm>/]<id>/data/<Tên gốc>.json`. **Không checkout.**
+- **Server** (feature mới, hoặc key mới mà design ghi "config được" và bản gốc chưa đọc; G3n của `dev-godot-feature`): repo server theo mục "Nguồn code gốc" của `dev-godot-feature` (path user/checkpoint, rồi `BIDA_LEGACY_SERVER`), nhánh ứng với build (không rõ thì `auto` lấy nhánh build mới nhất và ghi lại, `interactive` hỏi user). Bản chuẩn là `conf/json/<đường>`; đối chiếu thêm `buildGitlab/QC1/conf/json/<đường>`, khác thì lấy `conf/` và ghi chỗ khác vào báo cáo. `buildGitlab/LIVE` là bản đang chạy live, không làm nguồn cho build mới. Chỉ chép file client đọc.
+  - Key mới của file client đã có: chép lại nguyên file từ server rồi Flow B thêm getter.
+  - Server có bản A/B của file (`conf/json/abtesting/testconfig/<test>/<A|B>/<đường>`): so giá trị các key client đọc với bản chính; khác thì ghi vào báo cáo và `dev-status.md` (client chỉ có một bản, đọc bản chính).
+- **Chép nguyên văn** (redirect của `git show`, hoặc copy file). Không parse rồi ghi lại.
+- **Giữ tên file gốc** (`XxxReward.json`), vì file dùng chung với server và Flow B so với bản gốc. Feature mới không có file gốc thì dùng `config.json`.
+- File của server: không thêm field riêng của client. Tuning hiển thị thuần client để thành hằng trong feature.
+- Không có JSON thật: viết theo design, comment `## Chưa có file thật`, ghi gap.
+
+**Khi nào chép lại:** chép một lần lúc bắt đầu feature là chưa đủ, vì nguồn còn sửa file trên cùng nhánh build (Cocos đồng bộ lại `InAppAdvertInfo.json` từ server ngày 22, 23/12/2026). Chép lại (Flow B) trong hai trường hợp: nhánh nguồn có commit mới sửa file sau commit ghi ở comment đầu class, và trước mỗi lần push hay bàn giao QA của feature dùng file đó. Kiểm sau `git fetch`:
+
+```sh
+git -C <C> log --oneline <commit ở class>..origin/<nhánh> -- res/config/json/<đường>.json   # nguồn port
+git -C <server> log --oneline <commit ở class>..origin/<nhánh> -- conf/json/<đường>.json   # nguồn server
+```
+
+In ra dòng nào là có bản mới.
+
+Đọc bản mới bằng `git show origin/<nhánh>:<file>`, không pull, không checkout repo nguồn: user có thể đang làm việc trong checkout Cocos, hoặc chạy server local từ thư mục server. Chép xong thì sửa commit trong comment đầu class.
+
+## Viết class
+
+Comment đầu class ghi nguồn: file JSON (repo, nhánh, commit cuối sửa file: `git -C <C> log -1 --format=%h <nhánh> -- <file>`), class gốc `file:dòng`, chỗ load trong `ConfigMgr.js` nếu có.
+
+```gdscript
+class_name XxxRewardJSONConfig
+extends BaseJSONConfig
+## XxxReward.json (C/res/config/json/event/xxx/XxxReward.json, nhánh build1xx_xxx, commit abc1234),
+## port XxxRewardJSONConfig (C/src/game/event/xxx/logic/XxxJSONConfig.js:40-80).
+
+## Một mốc thưởng.
+class Milestone:
+	var point := 0
+	var gold := 0
+
+var milestones: Array[Milestone] = []
+var _by_point: Dictionary[int, Milestone] = {}
+
+
+func init(data: Variant) -> Error:
+	milestones.clear()
+	_by_point.clear()
+	if not data is Dictionary or not data.get("milestones") is Array:
+		return ERR_INVALID_DATA
+	for raw: Variant in data["milestones"]:
+		if not raw is Dictionary:
+			return ERR_INVALID_DATA
+		var m := Milestone.new()
+		m.point = int(raw.get("point", 0))
+		m.gold = int(raw.get("gold", 0))
+		milestones.append(m)
+		_by_point[m.point] = m
+	return OK
+
+
+## getGoldByPoint gốc: 0 khi không có mốc.
+func get_gold_by_point(point: int) -> int:
+	var m: Milestone = _by_point.get(point)
+	return m.gold if m != null else 0
+```
+
+- Reset mọi field trước khi đọc (như `readConfig` gốc), để `init` gọi lại không cộng dồn.
+- Số trong JSON ra `float`: ép `int()` hay `float()` theo nghĩa, như `parseInt`/`parseFloat` gốc. Khoá của Dictionary JSON luôn là `String`.
+- Dữ liệu lồng thì dùng inner class có kiểu, không trả `Dictionary` thô ra ngoài.
+
+**Nối vào module** (file module có, kể cả khung vừa sinh):
+
+```gdscript
+const REWARD := "res://scripts/[<nhóm>/]<id>/data/XxxReward.json"
+var reward := XxxRewardJSONConfig.new()
+
+func on_init() -> void:
+	if reward.init_with_file(REWARD) != OK:
+		push_error("<id>: config hỏng %s" % REWARD)
+```
+
+Module chưa có thì không tạo, ghi vào báo cáo để task module nối.
+
+## Test
+
+`game/tests/features/[<nhóm>/]<id>/test_<id>_config.gd` (kế thừa `FeatureTest`):
+- load file thật bằng `init_with_file`, ra `OK`, vài giá trị khớp JSON gốc;
+- mỗi getter, kể cả nhánh fallback;
+- sai dạng mà gốc không chịu (gốc đòi Dictionary mà nhận Array…): gọi thẳng `init([])` ra `ERR_INVALID_DATA`;
+- thiếu khoá mà gốc bỏ qua: `init({})` ra `OK` và getter trả fallback như gốc (C3).
+
+## Flow B: JSON đổi
+
+1. So JSON mới với class: field mới, field đổi khoá/kiểu, field bị xoá.
+2. Trình bảng `| Field | Thay đổi | Sửa class | Getter |`. `interactive` thì chờ, `auto` thì theo C5.
+3. Chép JSON mới nguyên văn, sửa đúng phần đã chốt, cập nhật test.
+
+## Verify
+
+```sh
+git -C <C> show <nhánh>:res/config/json/<đường>.json | cmp - game/scripts/[<nhóm>/]<id>/data/<Tên>.json   # không in gì là giống
+git -C <server> show <nhánh>:conf/json/<đường>.json | cmp - game/scripts/[<nhóm>/]<id>/data/<Tên>.json   # nguồn server
+$G --headless --path game --import        # đăng ký class_name mới, bắt buộc khi checkout chưa có game/.godot
+$G --headless --path game --script res://tests/features/run.gd -- --only=<id>
+```
+
+`git status`: chỉ `game/scripts/[<nhóm>/]<id>/`, `game/tests/features/[<nhóm>/]<id>/`, và `game/devmock/[<nhóm>/]<id>/` nếu vừa chạy generator.
+
+## Lỗi thường gặp
+
+| Lỗi | Đúng |
+|---|---|
+| Checkout nhánh để lấy file | `git show <nhánh>:<file>` |
+| Chỉ chép config một lần lúc bắt đầu, push hay bàn giao QA với bản cũ | Chép lại khi nhánh nguồn có commit mới sửa file và trước mỗi lần push, bàn giao QA (mục "Khi nào chép lại") |
+| Parse rồi ghi lại JSON, đổi tên file thành `config.json` | Chép nguyên văn, giữ tên gốc |
+| Bỏ fallback của getter gốc (trả `null`, báo lỗi) | Cùng fallback, comment hàm gốc |
+| Đọc biến toàn cục của code cũ trong config | Tham số của getter |
+| Đăng ký config ở autoload, `project.godot`, chỗ dùng chung | Module giữ instance, gọi trong `on_init` |
+| Trả `Dictionary` thô | Field và inner class có kiểu |

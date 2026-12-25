@@ -321,8 +321,11 @@ var BuyPassGui = BaseScreen.extend({
 
 | Hàm | Ghi chú |
 |-----|--------|
-| `Utility.reloadImageTexture(node, resName, texType)` | `texType` thường là `ccui.Widget.PLIST_TEXTURE` (atlas) hoặc `ccui.Widget.LOCAL_TEXTURE` (file riêng). Nếu `resName` rỗng/null thì KHÔNG gọi — check trước. |
-| `Utility.scaleBgrToFitScreen(node)` | Scale down node để vừa màn hình nhỏ — dùng cho background chính của GUI/Popup |
+| `Utility.reloadImageTexture(node, resName, texType)` | `texType` thường là `ccui.Widget.PLIST_TEXTURE` (atlas) hoặc `ccui.Widget.LOCAL_TEXTURE` (file riêng). Nếu `resName` rỗng/null thì KHÔNG gọi — check trước. Hàm đặt cỡ node về cỡ gốc của ảnh → node 9-slice phải đặt lại cỡ + 4 mép sau khi gọi (skill `dev-art`, Bước 2). |
+| `Utility.scaleBgrToFitScreen(node)` | Thu node gốc của màn (`imageBg`) cho vừa bề ngang màn khi **art vẽ theo màn 1136×640** (feature cũ): tỉ lệ `min(1, winSize.width / 1136)` |
+| `Utility.scaleBgrToFitScreen2(node)` | Như trên khi **art vẽ theo màn 1280×640** (art mới): tỉ lệ `min(1, winSize.width / 1280)` |
+
+Chọn hàm scale theo **canvas của art**, không theo thói quen: xem `canvas` trong manifest của gói art, hoặc bề ngang ảnh nền màn (rộng hơn 1136 là art 1280). Gọi bản 1136 cho art 1280 thì khung tràn mép màn 16:9. Chưa có art lúc viết code → hỏi user art sẽ xuất theo màn nào và ghi vào spec; khi art về, `dev-art` soát lại. Ví dụ bản 1280: `HeistEventMainGui`, `ATSEventMainGui`.
 
 **Parse thời gian từ server:**
 
@@ -382,12 +385,24 @@ vẫn dùng mốc thật, không lùi.
 
 ---
 
+## Nhúng node vào màn của feature khác
+
+Thanh gọn / icon nhúng vào MainGui của event khác (vd `AccumulateTokenSpendInEventUtil.setShowEmbeddedIcon`, `MonthlyGratitudeUtil.setShowEmbeddedIcon`): soát **hướng dẫn** của màn chứa (`setTutorialNodeHighlight` + `TutorialTapGui`).
+
+- `TutorialTapGui` gắn lớp tối làm **con của node được highlight** (z âm) → mọi node vẽ sau node đó (cùng cha z cao hơn, hoặc cha vẽ sau) nổi lên trên lớp tối.
+- Nhúng vào cha thấp hơn các lớp được highlight (vd `imageBg` z 19 khi lớp highlight z ≥ 20) → tự bị phủ tối, không cần làm gì.
+- Node nhúng vẽ **sau** vùng được highlight — cùng cha với bản đồ (`imageBgLayerMap` z 100 của RelicHunt / EggShooter), hoặc z cao hơn mọi lớp để nằm trên bản đồ (ColorfulPath: `imageBg` z 40) → **không hạ z** (node khác cùng cha như khung bản đồ sẽ che node nhúng). Node nhúng tự tô tối bằng đúng độ tối của lớp tối (alpha 70 → màu 77, bật cascade color cả cây) và **khóa bấm** (đang nằm trên lớp tối nên vẫn nhận chạm); host gọi ở cuối `setTutorialNodeHighlight`, chỉ với các bước highlight nằm trong vùng đó. Mẫu: `AccumulateTokenSpendInEventUtil.setEmbeddedIconTutorialDim` + `ATSEventLobbyIcon.setTutorialDim`.
+
+---
+
 ## Gửi gói tin — Pattern chuẩn trong Module
 
-Không phải mọi `send*()` đều show disable screen. Quyết định theo UX intent, không chỉ theo tên CMD:
-- Auto load / background sync / server polling: **không** gọi `SHOW_DISABLE_SCREEN` dù CMD có thể tên `LOAD_INFO`
-- User-triggered blocking flow cần chờ response để tiếp tục: gọi `SHOW_DISABLE_SCREEN` trước khi gửi packet, kể cả CMD được đặt tên `LOAD_INFO`
-- Handler của flow có disable phải gọi `HIDE_DISABLE_SCREEN` ngay đầu hàm, trước `switch(cmd.getError())`
+Không phải mọi `send*()` đều show disable screen. Quyết định theo **ai gửi**, không theo tên CMD:
+- Auto load / background sync / server polling / server push: **không** gọi `SHOW_DISABLE_SCREEN` dù CMD có thể tên `LOAD_INFO`
+- **Mọi action do user bấm mà gửi packet và chờ server trả lời** (nhận quà, nhận tất cả, mua, nâng cấp, đổi, mở rương, LOAD_INFO do user bấm mở màn...): **bắt buộc** gọi `SHOW_DISABLE_SCREEN` trước khi gửi packet — để user không bấm lặp nút đó hay thao tác khác khi kết quả chưa về
+- Handler của packet đó gọi `HIDE_DISABLE_SCREEN` ngay đầu hàm, trước `switch(cmd.getError())` — một chỗ cho mọi nhánh (thành công, lỗi, hết hạn)
+- Chỉ khóa nút (`setTouchEnabled(false)`, cờ pending) **không thay** disable screen. Design ghi "cho đóng màn / thao tác khi đang chờ" cũng không phải lý do bỏ — gặp mâu thuẫn đó thì hỏi user, mặc định vẫn disable screen
+- Feature có timeout riêng (vd 10s) thì hàm timeout cũng gọi `HIDE_DISABLE_SCREEN`: `GuiDisableScreen` tự tắt sau 15s, muộn hơn
 
 **Load info / background sync:**
 ```js

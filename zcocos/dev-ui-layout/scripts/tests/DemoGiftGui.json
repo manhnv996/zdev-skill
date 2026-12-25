@@ -1,0 +1,418 @@
+{
+  "ID": "54ad3049-82d8-4486-bc56-d5cf756f7228",
+  "Version": "2.3.4",
+  "Name": "DemoGiftGui",
+  "Content": {
+    "Content": {
+      "Animation": {
+        "Duration": 0,
+        "Speed": 1.0,
+        "Timelines": [],
+        "ctype": "TimelineActionData"
+      },
+      "AnimationList": [],
+      "ObjectData": {
+        "Children": [
+          {
+            "FileData": {
+              "Type": "PlistSubImage",
+              "Path": "main_gui.png",
+              "Plist": "CommonContent.plist"
+            },
+            "Scale9Enable": true,
+            "Scale9OriginX": 66,
+            "Scale9OriginY": 90,
+            "Scale9Width": 59,
+            "Scale9Height": 49,
+            "AnchorPoint": {
+              "ScaleX": 0.5,
+              "ScaleY": 0.5
+            },
+            "Position": {
+              "X": 568.0,
+              "Y": 320.0
+            },
+            "Scale": {
+              "ScaleX": 1.0,
+              "ScaleY": 1.0
+            },
+            "CColor": {},
+            "IconVisible": false,
+            "PrePosition": {
+              "X": 0.5,
+              "Y": 0.5
+            },
+            "PreSize": {
+              "X": 0.5827,
+              "Y": 0.8438
+            },
+            "HorizontalEdge": "BothEdge",
+            "VerticalEdge": "BothEdge",
+            "LeftMargin": 237.0,
+            "RightMargin": 237.0,
+            "TopMargin": 50.0,
+            "BottomMargin": 50.0,
+            "Tag": 60,
+            "Children": [
+              {
+                "IsCustomSize": true,
+                "FontSize": 32,
+                "LabelText": "Text Label",
+                "HorizontalAlignmentType": "HT_Center",
+                "VerticalAlignmentType": "VT_Center",
+                "OutlineColor": {
+                  "G": 0,
+                  "B": 0
+                },
+                "ShadowColor": {
+                  "R": 110,
+                  "G": 110,
+                  "B": 110
+                },
+                "ShadowOffsetX": 2.0,
+                "ShadowOffsetY": -2.0,
+                "AnchorPoint": {
+                  "ScaleX": 0.5,
+                  "ScaleY": 0.5
+                },
+                "Position": {
+                  "X": 331.0,
+                  "Y": 499.6091
+                },
+                "Scale": {
+                  "ScaleX": 1.0,
+                  "ScaleY": 1.0
+                },
+                "CColor": {},
+                "IconVisible": false,
+                "PrePosition": {
+                  "X": 0.5,
+                  "Y": 0.9252
+                },
+                "PreSize": {
+                  "X": 0.9063,
+                  "Y": 0.0926
+                },
+                "HorizontalEdge": "BothEdge",
+                "LeftMargin": 31.0,
+                "RightMargin": 31.0,
+                "TopMargin": 15.3909,
+                "BottomMargin": 474.6091,
+                "Tag": 61,
+                "ActionTag": -1335470770,
+                "Size": {
+                  "X": 600.0,
+                  "Y": 50.0
+                },
+                "Name": "label_Title",
+                "ctype": "TextObjectData"
+              },
+              {
+                "FileData": {
+                  "Type": "PlistSubImage",
+                  "Path": "support_gold.png",
+                  "Plist": "SystemContent.plist"
+                },
+                "BlendFunc": {
+                  "Src": 770,
+                  "Dst": 771
+                },
+                "AnchorPoint": {
+                  "ScaleX": 0.5,
+                  "ScaleY": 0.5
+                },
+                "Position": {
+                  "X": 326.4952,
+                  "Y": 256.9949
+                },
+                "Scale": {
+                  "ScaleX": 1.0,
+                  "ScaleY": 1.0
+                },
+                "CColor": {},
+                "IconVisible": false,
+                "PrePosition": {
+                  "X": 0.4932,
+                  "Y": 0.4759
+                },
+                "PreSize": {
+                  "X": 0.5574,
+                  "Y": 0.413
+                },
+                "LeftMargin": 141.9952,
+                "RightMargin": 151.0048,
+                "TopMargin": 171.5051,
+                "BottomMargin": 145.4949,
+                "Tag": 63,
+                "ActionTag": 2028958552,
+                "Size": {
+                  "X": 369.0,
+                  "Y": 223.0
+                },
+                "Name": "support_gold_2",
+                "ctype": "SpriteObjectData"
+              },
+              {
+                "IsCustomSize": true,
+                "FontSize": 20,
+                "LabelText": "cac bac than men!\nSau thoi gian bao tri de update tinh nang moi, xin tang cac bac mot chut qua nho\n\nThan ai!!\nBQT",
+                "HorizontalAlignmentType": "HT_Center",
+                "VerticalAlignmentType": "VT_Center",
+                "OutlineColor": {
+                  "G": 0,
+                  "B": 0
+                },
+                "ShadowColor": {
+                  "R": 110,
+                  "G": 110,
+                  "B": 110
+                },
+                "ShadowOffsetX": 2.0,
+                "ShadowOffsetY": -2.0,
+                "AnchorPoint": {
+                  "ScaleX": 0.5,
+                  "ScaleY": 0.5
+                },
+                "Position": {
+                  "X": 329.5003,
+                  "Y": 398.7291
+                },
+                "Scale": {
+                  "ScaleX": 1.0,
+                  "ScaleY": 1.0
+                },
+                "CColor": {
+                  "R": 229,
+                  "G": 229,
+                  "B": 229
+                },
+                "IconVisible": false,
+                "PrePosition": {
+                  "X": 0.4977,
+                  "Y": 0.7384
+                },
+                "PreSize": {
+                  "X": 0.8761,
+                  "Y": 0.3704
+                },
+                "LeftMargin": 39.5003,
+                "RightMargin": 42.4997,
+                "TopMargin": 41.2709,
+                "BottomMargin": 298.7291,
+                "Tag": 69,
+                "ActionTag": -195295431,
+                "Size": {
+                  "X": 580.0,
+                  "Y": 200.0
+                },
+                "Name": "label_Info",
+                "ctype": "TextObjectData"
+              },
+              {
+                "LabelText": "10.000",
+                "LabelBMFontFile_CNB": {
+                  "Type": "Normal",
+                  "Path": "font_gold_win.fnt",
+                  "Plist": ""
+                },
+                "AnchorPoint": {
+                  "ScaleX": 0.5,
+                  "ScaleY": 0.5
+                },
+                "Position": {
+                  "X": 322.9942,
+                  "Y": 172.9966
+                },
+                "Scale": {
+                  "ScaleX": 1.0,
+                  "ScaleY": 1.0
+                },
+                "CColor": {},
+                "IconVisible": false,
+                "PrePosition": {
+                  "X": 0.4879,
+                  "Y": 0.3204
+                },
+                "PreSize": {
+                  "X": 0.2885,
+                  "Y": 0.1111
+                },
+                "LeftMargin": 227.4942,
+                "RightMargin": 243.5058,
+                "TopMargin": 337.0034,
+                "BottomMargin": 142.9966,
+                "Tag": 70,
+                "ActionTag": -390564257,
+                "Size": {
+                  "X": 191.0,
+                  "Y": 60.0
+                },
+                "Name": "label_Num",
+                "ctype": "TextBMFontObjectData"
+              },
+              {
+                "FontSize": 14,
+                "ButtonText": "",
+                "TextColor": {
+                  "R": 65,
+                  "G": 65,
+                  "B": 70
+                },
+                "DisabledFileData": {
+                  "Type": "PlistSubImage",
+                  "Path": "common_blue_btn.png",
+                  "Plist": "CommonContent.plist"
+                },
+                "PressedFileData": {
+                  "Type": "PlistSubImage",
+                  "Path": "common_blue_btn.png",
+                  "Plist": "CommonContent.plist"
+                },
+                "NormalFileData": {
+                  "Type": "PlistSubImage",
+                  "Path": "common_blue_btn.png",
+                  "Plist": "CommonContent.plist"
+                },
+                "Scale9Enable": true,
+                "Scale9OriginX": 15,
+                "Scale9OriginY": 11,
+                "Scale9Width": 154,
+                "Scale9Height": 43,
+                "OutlineColor": {
+                  "G": 0,
+                  "B": 0
+                },
+                "ShadowColor": {
+                  "G": 127,
+                  "B": 80
+                },
+                "ShadowOffsetX": 2.0,
+                "ShadowOffsetY": -2.0,
+                "TouchEnable": true,
+                "AnchorPoint": {
+                  "ScaleX": 0.5,
+                  "ScaleY": 0.5
+                },
+                "Position": {
+                  "X": 331.0,
+                  "Y": 65.1291
+                },
+                "Scale": {
+                  "ScaleX": 1.0,
+                  "ScaleY": 1.0
+                },
+                "CColor": {},
+                "IconVisible": false,
+                "PrePosition": {
+                  "X": 0.5,
+                  "Y": 0.1206
+                },
+                "PreSize": {
+                  "X": 0.3323,
+                  "Y": 0.1296
+                },
+                "HorizontalEdge": "BothEdge",
+                "VerticalEdge": "BottomEdge",
+                "LeftMargin": 221.0,
+                "RightMargin": 221.0,
+                "TopMargin": 439.8709,
+                "BottomMargin": 30.1291,
+                "Tag": 62,
+                "Children": [
+                  {
+                    "IsCustomSize": true,
+                    "FontSize": 28,
+                    "LabelText": "Text Label",
+                    "HorizontalAlignmentType": "HT_Center",
+                    "VerticalAlignmentType": "VT_Center",
+                    "OutlineColor": {
+                      "G": 0,
+                      "B": 0
+                    },
+                    "ShadowColor": {
+                      "R": 110,
+                      "G": 110,
+                      "B": 110
+                    },
+                    "ShadowOffsetX": 2.0,
+                    "ShadowOffsetY": -2.0,
+                    "AnchorPoint": {
+                      "ScaleX": 0.5,
+                      "ScaleY": 0.5
+                    },
+                    "Position": {
+                      "X": 110.0,
+                      "Y": 38.003
+                    },
+                    "Scale": {
+                      "ScaleX": 1.0,
+                      "ScaleY": 1.0
+                    },
+                    "CColor": {
+                      "R": 229,
+                      "G": 229,
+                      "B": 229
+                    },
+                    "IconVisible": false,
+                    "PrePosition": {
+                      "X": 0.5,
+                      "Y": 0.5429
+                    },
+                    "PreSize": {
+                      "X": 1.3636,
+                      "Y": 0.7143
+                    },
+                    "HorizontalEdge": "BothEdge",
+                    "VerticalEdge": "BothEdge",
+                    "LeftMargin": -40.0,
+                    "RightMargin": -40.0,
+                    "TopMargin": 6.997,
+                    "BottomMargin": 13.003,
+                    "Tag": 63,
+                    "ActionTag": -1317267530,
+                    "Size": {
+                      "X": 300.0,
+                      "Y": 50.0
+                    },
+                    "Name": "label_BtnOkTitle",
+                    "ctype": "TextObjectData"
+                  }
+                ],
+                "ActionTag": 1656999039,
+                "Size": {
+                  "X": 220.0,
+                  "Y": 70.0
+                },
+                "Name": "btn_Ok",
+                "ctype": "ButtonObjectData"
+              }
+            ],
+            "ActionTag": -1659093595,
+            "Size": {
+              "X": 662.0,
+              "Y": 540.0
+            },
+            "Name": "sprite_Bgr",
+            "ctype": "ImageViewObjectData"
+          }
+        ],
+        "Size": {
+          "X": 1136.0,
+          "Y": 640.0
+        },
+        "Name": "Scene",
+        "ctype": "SingleNodeObjectData"
+      },
+      "UsedResources": [
+        "CommonContent.plist",
+        "CommonContent.png",
+        "font_gold_win.fnt",
+        "font_gold_win.png",
+        "SystemContent.plist",
+        "SystemContent.png"
+      ],
+      "ctype": "GameFileData"
+    }
+  },
+  "Type": "Scene"
+}

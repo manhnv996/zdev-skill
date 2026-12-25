@@ -137,6 +137,18 @@ phase: A — Docs
 
 ---
 
+## Mock / Tracking / Art Handoff
+
+> Cập nhật ở Phase B trước khi bàn giao QA. Unit/Node test không thay thế dev-mock chạy trong game. Trạng thái: Pending · Done · Partial · Blocked · N/A; Blocked/N/A phải có lý do.
+
+| Mục | Trạng thái | Artifact / Scope | Đã verify / Còn chờ |
+|-----|------------|------------------|--------------------|
+| Mock — dev-mock | Pending | Chốt theo handler/GUI/flow thực tế | Chưa chạy |
+| Tracking — dev-tracking | Pending | Group/feature/action map theo session/spec | Chưa trace/confirm/implement |
+| Art — dev-art khi cần | Pending | JSON/assets thực tế; không tự gọi nếu chưa đủ art | Kiểm tra availability và scope trước |
+
+---
+
 ## Localization Keys (cần dịch)
 
 > Luôn giữ section này để tracking localization. Nếu chưa có key mới, để bảng trống dưới header. Nếu có key mới, điền bằng key thật đã derive từ spec/UI. Không để row placeholder như `{prefix}_title`.
@@ -224,6 +236,9 @@ Dùng ở Step A4.
 - [ ] `{FeatureName}Tutorial.js` — (nếu cần)
 
 ### Task 8: QA
+- [ ] Post-implementation: tự gọi `/dev-mock`, tạo/cập nhật mock flow/data + hướng dẫn chạy theo phần implementation có thật; ghi coverage/blocked vào dev-status
+- [ ] Post-implementation: tự gọi `/dev-tracking`, reuse quyết định đã duyệt, hỏi đúng phần còn thiếu và implement khi đủ gate; ghi map/status vào dev-status
+- [ ] Chỉ gọi `/dev-art` nếu cần sync art và JSON/assets đã sẵn sàng; thiếu art ghi dependency, không dừng toàn bộ mock/tracking
 - [ ] Happy path trên simulator/device
 - [ ] Edge cases từ design doc
 - [ ] Fix bugs qua `/diagnose`

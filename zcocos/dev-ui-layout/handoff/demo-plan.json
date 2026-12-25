@@ -1,0 +1,33 @@
+{
+  "uiDir": "docs/dev-ui-layout-test/ui",
+  "resRoot": "res",
+  "ops": [
+    { "file": "DevUiLayoutDemoGui", "op": "create", "type": "Scene" },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "Scene", "name": "image_Bg", "template": "container", "position": [568, 320] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_Bg", "name": "image_Bg2", "template": "image",
+      "image": "textures/demo_bg.png", "scale9": { "l": 20, "r": 40, "t": 10, "b": 30 }, "size": [600, 400], "position": [23, 23] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_Bg", "name": "image_BgTitle", "template": "container", "position": [23, 173] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_BgTitle", "name": "label_Title", "template": "labelOutline", "position": [23, 23], "text": "Demo dev-ui-layout", "fontSize": 28 },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_Bg", "name": "image_BgInfo", "template": "container", "position": [23, 113] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_BgInfo", "name": "label_InfoName", "template": "label", "position": [-57, 23], "text": "Diem", "fontSize": 20 },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_BgInfo", "name": "label_Info", "template": "label", "position": [63, 23], "text": "Chu tron mau vang", "fontSize": 20,
+      "props": { "CColor": { "R": 255, "G": 214, "B": 64 } } },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_Bg", "name": "panel_Box", "template": "panel", "position": [-237, -137], "size": [120, 80] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_Bg", "name": "btn_Ok", "template": "button", "position": [23, -97], "size": [200, 70] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "btn_Ok", "name": "image_BtnOk", "template": "image",
+      "image": { "plist": "CommonContent.plist", "frame": "common_blue_btn.png" }, "position": [100, 35] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "btn_Ok", "name": "label_Ok", "template": "labelOutline", "position": [100, 38], "text": "OK", "fontSize": 24 },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_Bg", "name": "image_BgBonus", "template": "container", "position": [203, 53] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_BgBonus", "name": "label_Bonus", "template": "bmfont", "position": [23, 23], "text": "+2.000.000" },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "image_BgBonus", "name": "image_Deco", "template": "sprite",
+      "image": { "plist": "CommonContent.plist", "frame": "common_blue_btn.png" }, "position": [23, -37] },
+    { "file": "DevUiLayoutDemoGui", "op": "add", "parent": "Scene", "name": "image_Tie", "template": "image", "image": "textures/demo_bg.png", "size": [100, 100], "position": [100, 100] },
+
+    { "file": "DevUiLayoutDemoNodeSlot", "op": "create", "type": "Node" },
+    { "file": "DevUiLayoutDemoNodeSlot", "op": "add", "parent": "Node", "name": "image_Bg", "template": "container", "position": [0, 0] },
+    { "file": "DevUiLayoutDemoNodeSlot", "op": "add", "parent": "image_Bg", "name": "image_Bg2", "template": "image", "image": "textures/demo_bg.png", "size": [120, 120], "position": [23, 23] },
+    { "file": "DevUiLayoutDemoNodeSlot", "op": "add", "parent": "image_Bg", "name": "image_Icon", "template": "image", "image": "textures/demo_bg.png", "size": [80, 60], "position": [23, 38] },
+    { "file": "DevUiLayoutDemoNodeSlot", "op": "add", "parent": "image_Bg", "name": "image_BgNum", "template": "container", "position": [23, -22] },
+    { "file": "DevUiLayoutDemoNodeSlot", "op": "add", "parent": "image_BgNum", "name": "label_Num", "template": "labelOutline", "position": [23, 23], "text": "x10", "fontSize": 20 }
+  ]
+}

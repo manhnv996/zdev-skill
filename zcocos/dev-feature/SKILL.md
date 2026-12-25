@@ -42,11 +42,39 @@ Ngoại lệ: với task sửa code nhỏ trên feature/event đã tồn tại, 
 
 4. **Docs path:** `docs/modules/{featureName}/` ← cố định, không hỏi lại
 
-5. **Resource path:** Nơi đặt file `.json` UI (tạo bằng Cocos Studio)
+5. **Resource path:** Nơi đặt file `.json` UI (dựng bằng Cocos Studio, hoặc bằng skill `dev-ui-layout` khi chưa có)
    - Gợi ý: `res/content/{featureName}/`
    - User có thể sửa lại nếu dự án dùng path khác
 
 Gợi ý tất cả 5 mục, cho user confirm hoặc sửa. **Không tự quyết định một mình.**
+
+## Nguồn nào quyết định gì
+
+| Nguồn | Quyết định |
+|---|---|
+| Design doc | tính năng: người chơi thấy gì, làm được gì, nội dung, trạng thái |
+| Doc server | gói tin (CMD id, field, mã lỗi), format config |
+| Config server (`Server/conf/json/`) | số "config được" của feature: client chép file về `res/config/json/` rồi đọc (xem dưới) |
+| **Client** (rule trong skill này, reference, CLAUDE.md, user) | cách client hiện thực: disable screen khi chờ server, thời gian theo server, pattern GUI / Module / packet, cấu trúc UI |
+
+Design hay doc server ghi ngược rule client (vd "cho đóng màn khi đang chờ kết quả" → bỏ disable screen) thì **vẫn giữ rule client** và nêu chỗ mâu thuẫn cho user; không âm thầm làm theo doc.
+
+### Số design ghi "config được" — đọc từ config server
+
+Trần, lượt / ngày, mức thưởng, giá, ngưỡng... mà client cần **trước khi** hỏi server (vd quyết định có hiện nút không): tìm key / giá trị trong `Server/conf/json/` trước.
+
+| Config server | Làm gì |
+|---|---|
+| Có, client đã có file đó trong `res/config/json/` | **REQUIRED SUB-SKILL:** `dev-config` Flow C chép nguyên file từ server, rồi Flow B thêm getter cho key mới. Code đọc qua JSONConfig |
+| Có, client chưa có file | Đề xuất chép file + tạo JSONConfig (`dev-config` Flow A), hỏi user trước |
+| Không có | Hỏi server (gửi trong gói tin hoặc thêm vào config) |
+
+Không làm:
+- Hardcode số đó trong Util / GUI (kể cả "tạm").
+- Nhờ server thêm field vào gói tin chỉ để gửi một số đã có trong config.
+- Bỏ rule này vì doc server ghi "client không tải file config này, số lấy từ packet" — client chép file về theo rule client.
+
+Số theo user / lúc chạy (lượt còn lại, vàng còn thiếu, trạng thái) vẫn lấy từ gói tin.
 
 ---
 
@@ -99,9 +127,10 @@ Dựa trên design doc đã approve ở A1, hỏi và quyết định chính xá
 - `{Prefix}Animate.js` cần không? → Có nếu animation/effect sequence đủ phức tạp để tách khỏi Util
 - `{Prefix}Tutorial.js` cần không? → Có nếu design doc yêu cầu tutorial flow
 
-**UI files** — yêu cầu user cung cấp một trong hai:
+**UI files** — yêu cầu user cung cấp một trong ba:
 - **Resource UI path** (e.g. `res/content/{featureName}/`) → agent glob `.json` files, derive danh sách JS file tương ứng
 - **Danh sách UI files** dự kiến → agent dùng trực tiếp
+- **Chưa có file UI nào** → hỏi user chọn: tự dựng trong Cocos Studio rồi đưa path, hoặc để agent dựng. Chọn agent dựng → **REQUIRED SUB-SKILL:** dùng `dev-ui-layout` (mục A): skill đó đề xuất danh sách file + cây node từ design doc, user duyệt (Gate A), rồi dựng file `.json`. Bảng đã duyệt ở Gate A chính là danh sách UI files của bước này. Không tự viết file `.json` UI bằng cách khác.
 
 Từ danh sách đó, agent làm rõ với user:
 1. Với mỗi `.json` / file GUI → xác nhận tên JS file và loại (`extends BaseScreen` / `ccui.Layout` / ...)
@@ -159,7 +188,7 @@ Trình bày gợi ý theo từng class, hỏi user: "Danh sách methods này đ�
 
 ---
 
-> **File chờ external input** (vd `{Prefix}JSONConfig.js` mà format do server/designer cung cấp): vẫn đưa vào spec và folder structure. Spec mô tả đủ mục đích file + các field/giá trị mà feature cần đọc từ config (dù format file thật chưa biết). Trong section JSONConfig của spec ghi thêm `> format TBD — chờ [ai cung cấp]`. Trong plan đánh task này là blocked. Khi implement: Util hardcode tạm các giá trị đó với đúng tên field đã spec — khi nhận được file config thật thì implement `readConfig()` và thay hardcode bằng config values.
+> **File chờ external input** (vd `{Prefix}JSONConfig.js` mà format do server/designer cung cấp): vẫn đưa vào spec và folder structure. Spec mô tả đủ mục đích file + các field/giá trị mà feature cần đọc từ config (dù format file thật chưa biết). Trong section JSONConfig của spec ghi thêm `> format TBD — chờ [ai cung cấp]`. Trong plan đánh task này là blocked. Khi implement: Util hardcode tạm các giá trị đó với đúng tên field đã spec — khi nhận được file config thật thì implement `readConfig()` và thay hardcode bằng config values. Chỉ áp dụng khi server **chưa có** file / key; server đã có thì chép file về đọc (mục *Số design ghi "config được"*), không hardcode tạm.
 
 **Tạo file:** `docs/modules/{featureName}/spec/{featureName}-spec.md`
 
@@ -205,6 +234,8 @@ Hỏi: "Plan này hợp lý chưa? Có task nào thiếu hoặc ước lượng 
 
 > Chỉ bắt đầu khi Phase A được approve hoàn toàn.
 
+> Sau khi implementation đã có các handler/GUI/flow cần test, tự chạy **Post-implementation Handoff** bên dưới: `/dev-mock` và `/dev-tracking` trước khi bàn giao QA. Không chờ user nhắc; test Node/unit test không thay thế mock chạy trong game.
+
 **Thứ tự thực hiện: đọc plan doc và follow đúng task order đã định nghĩa ở đó.** Phase B dưới đây cung cấp verify criteria cho từng loại task — không phải thứ tự cứng.
 
 ## Phase B Lightweight Mode — Existing Feature Code Task
@@ -222,6 +253,7 @@ Không bắt buộc tạo/tick plan doc hoặc cập nhật `dev-status.md` nế
 2. Xác định task gần nhất với nhóm verify nào: UI Files / Logic Layer / Network Layer / Actions.
 3. Chạy Agent Verify tương ứng ở mức phù hợp với phạm vi sửa.
 4. Ghi rõ phần chưa verify runtime trong kết quả.
+5. Sửa đụng tới màn có trong `docs/modules/{feature}/screens/screens.json` → chụp lại các ảnh đó (`dev-mock`, mục "Ảnh màn hình", `--only`) và báo ảnh nào đổi. Sửa đụng tới hiệu ứng có GIF trong mục `videos` → quay lại GIF đó (`--only "video/..."`).
 
 ## Phase B Execution Guard
 
@@ -338,6 +370,8 @@ Quy tắc orchestration:
 - [ ] Đọc `Module.reset()` → gọi `{FeatureName}Util.reset()`
 - [ ] Nếu có Model: fields đúng kiểu và default theo spec
 - [ ] Nếu có JSONConfig: `/dev-config` đã chạy xong, file tồn tại, đã đăng ký ConfigMgr + project.json
+- [ ] Số design ghi "config được" mà config server có: file đã chép từ server, code đọc qua JSONConfig — không hardcode, không chờ field gói tin
+- [ ] File config chép từ server khớp bản mới nhất của nhánh server trước khi push / bàn giao QA (`dev-config` Flow C, mục "Khi nào chạy lại")
 - [ ] *(nên)* Hằng trong Util gom nhóm theo chủ đề, identifier tiếng Anh toàn phần
 - [ ] **Thời gian theo server**: `rg "Date\.now|new Date\(\)|\.getDate\(|\.getHours\(|\.getMonth\(|\.setHours\(" {featureDir}` — mỗi chỗ trúng phải lấy "bây giờ" từ `PoolFunction.SERVER_TIME` hoặc đổi ngày/giờ qua helper Utility (xem reference-ui-patterns.md → *Thời gian — luôn theo SERVER*)
 
@@ -364,7 +398,7 @@ Quy tắc orchestration:
 - [ ] Mỗi `cmdReceive*()` có `switch(cmd.getError())` với ít nhất `SUCCESS` và `default` case
 - [ ] Với mỗi `send*()`, quyết định disable screen theo UX intent, không chỉ theo tên CMD
 - [ ] Auto load / background sync / polling: không gọi `SHOW_DISABLE_SCREEN` dù CMD có thể tên `LOAD_INFO`
-- [ ] User-triggered blocking flow cần chờ response để tiếp tục: gọi `SHOW_DISABLE_SCREEN` trước packet và handler tương ứng gọi `HIDE_DISABLE_SCREEN` trước switch, kể cả CMD được đặt tên `LOAD_INFO`
+- [ ] **Mọi action user bấm mà gửi packet chờ server trả lời** (nhận, mua, nâng cấp, đổi...): `SHOW_DISABLE_SCREEN` trước packet, handler tương ứng `HIDE_DISABLE_SCREEN` trước switch, timeout riêng của feature (nếu có) cũng HIDE. Chỉ khóa nút / cờ pending không thay được; design cho thao tác khi chờ thì hỏi user, mặc định vẫn disable (xem reference-ui-patterns.md → *Gửi gói tin*)
 - [ ] Đọc `src/gamemgr/ModuleMgr.js` → có `new {FeatureName}Module()`, `.init()` trong `init`, `.reset()` trong cả `reset` và `resetReloadConfig`
 
 **User phải test:**
@@ -393,7 +427,7 @@ Quy tắc orchestration:
 
 **Agent tự check:**
 - [ ] GUI có button → gọi `PoolFunction.doFunc(PoolFunction.{FEATURE}_SEND_{ACTION})`
-- [ ] Module `send{Action}()` gọi `SHOW_DISABLE_SCREEN` trước packet
+- [ ] Module `send{Action}()` gọi `SHOW_DISABLE_SCREEN` trước packet; `cmdReceive{Action}()` gọi `HIDE_DISABLE_SCREEN` đầu hàm; `rg "SHOW_DISABLE_SCREEN|HIDE_DISABLE_SCREEN" {featureDir}` — mỗi send do user bấm có đúng 1 SHOW và handler của nó có HIDE
 - [ ] `onGameMessage` có case cho CMD này với đúng 3 bước
 - [ ] Handler có case `SUCCESS`, `EXPIRE_TIME`, `NOT_ENOUGH_ITEM`, `default` (theo spec)
 - [ ] `EXPIRE_TIME` handler hide cả icon lẫn GUI
@@ -420,13 +454,28 @@ Quy tắc orchestration:
 
 ## Step B-QA: Final Verification
 
+### Post-implementation Handoff — tự thực hiện trước QA
+
+Áp dụng cho feature/event theo docs flow khi phần implementation tương ứng đã xong. Với Lightweight Mode, chỉ cập nhật mock/tracking bị ảnh hưởng bởi thay đổi; không dựng lại toàn bộ bộ test/log cho một sửa nhỏ.
+
+1. **Tự gọi `/dev-mock`** với feature id, docs path, src/GUI/Module paths và các `cmdReceive*` đã implement. Tạo/cập nhật mock data, flow và hướng dẫn tester theo skill đó; mỗi handler thực tế có flow tương ứng. Runtime mock nằm trong `simulator/devmock/{feature}/`, có entry index, không vào `project.json`/CDN/APK. Ghi vị trí, flow/dataId và cách chạy vào dev-status. `/dev-mock` cũng chụp ảnh các màn GUI vừa làm vào `docs/modules/{feature}/screens/` (mục "Ảnh màn hình" của skill đó) và quay GIF cho hiệu ứng design mô tả bằng chuyển động (mục "Video hiệu ứng").
+2. **Gửi user review UI trước, test logic sau.** Ngay khi ảnh / GIF xong: tự soát từng ảnh `new` / `changed` và từng GIF (Read) theo design — màn có mockup thì so từng vùng theo `references/shot-review.md` của `dev-ui-layout`, không kết luận từ ảnh toàn màn — sửa chỗ sai thấy được rồi chụp lại; sau đó gửi user đường dẫn gallery `docs/modules/{feature}/screens/screens.md` kèm danh sách ảnh / GIF mới hoặc đổi và điểm cần nhìn (chữ, vị trí, trạng thái, hiệu ứng). Không chờ user duyệt mới làm tiếp các bước dưới — đây là báo cáo để user xem song song; trong tin bàn giao, phần ảnh UI đặt **trước** phần hướng dẫn test logic bằng mock (flow / dataId / phím). Ghi đường dẫn gallery vào dev-status.
+3. **Tự gọi `/dev-tracking`** với cùng scope và group/feature/action map đã được duyệt trong session/spec nếu có. Trace flow thực tế, chuẩn bị map và implement khi các gate của skill đã đủ; không chỉ ghi “cần tracking” rồi bàn giao. Nếu thiếu tên group/feature hoặc map chưa được duyệt, trình bày đề xuất cụ thể và hỏi đúng phần còn thiếu; không hỏi lại thông tin đã được user chốt. Tự gọi skill không tự phê duyệt tracking map.
+4. **`/dev-art` là bước có điều kiện.** Khi task cần ghép/sync art và JSON/assets đã có, dùng dev-art trong scope đó. Nếu art chưa có/chưa đủ hoặc task không cần art sync, ghi dependency hoặc N/A kèm lý do; không tự tạo resource, đoán node/texture hay chặn toàn bộ mock/tracking vì thiếu art. Art bàn giao dạng gói (folder có `manifest.json` / `gui_manifest.json` / `HANDOFF.md`, ảnh chưa theo tên của client) → chạy `/dev-art-intake` trước để chuẩn hóa vào `textures/` và có bảng gắn ảnh; ảnh được gắn vào file UI (bằng `/dev-ui-layout`, hoặc user gắn trong Cocos Studio rồi export lại `.json`), rồi mới tới `/dev-art`.
+5. Nếu server/native/art còn thiếu nhưng có phần logic/GUI chạy được, làm mock/map cho phần đó, đánh dấu rõ phần blocked. Mock dựng input và gọi code thật; không viết lại handler còn thiếu, giả success/callback native hoặc coi mock là bằng chứng integration thật. Phần chưa có handler chưa được ghi mock coverage hoàn tất.
+6. Cập nhật dev-status cho ba mục **Mock**, **Tracking**, **Art**: Done / Partial / Blocked / N/A có lý do, artifact/flow/map và runtime chưa verify. Mock/Tracking còn thiếu không được âm thầm bỏ qua hoặc báo feature đã QA-ready. Logic-only không có flow/GUI/packet để mock, hoặc thay đổi không ảnh hưởng tracking, có thể N/A sau khi kiểm tra scope.
+
+Không cần hỏi user có muốn gọi dev-mock/dev-tracking hay không; chỉ hỏi input/xác nhận thực sự còn thiếu mà skill con yêu cầu. Giữ các bước này trong cùng lượt implementation khi làm được, không dừng ở lời hứa “sẽ bổ sung sau”.
+
+### QA Gate
+
 1. Đọc từng Acceptance Criteria trong `design.md` → agent check từng cái có trong code chưa
-2. `/smoke-check` — happy path
+2. Kiểm tra kết quả Post-implementation Handoff ở trên; `/smoke-check` — happy path
 3. `/qa-plan` — edge cases
 4. `/code-review` — trước merge
 5. `/perf-profile` — nếu có animation nặng hoặc nhiều node đồng thời
 6. Update `dev-status.md`: các file/task implementation đã hoàn tất → ✅ Done, ghi commit/PR; các row Localization được phép giữ `Excel = ⬜` trong lúc chờ user confirm text
-7. Nếu feature/event có GUI hoặc flow cố định cần client tracking → dùng `/dev-tracking` để confirm group/feature/action map rồi implement tracking
+7. Verify lại mock gọi handler thật và tracking tại đúng flow theo map đã duyệt; ghi runtime chưa kiểm tra, không coi unit test/mock là sign-off device/server
 8. Nếu `dev-status.md` có `Localization Keys` còn `Excel = ⬜` → report danh sách đang chờ; chỉ dùng `/dev-languagetool` phase `excel-commit` sau khi user đã xác nhận text qua test và đồng ý cập nhật Excel. Không tự commit Excel như side effect của B-QA chung.
 9. `/changelog` — sau merge
 
@@ -440,15 +489,20 @@ Quy tắc orchestration:
 | A1 | `/quick-design` | Design doc nhanh |
 | A1 | `/ux-design` | Thiết kế UI chi tiết |
 | A2 | `/architecture-decision` | Quyết định kỹ thuật → ghi ADR |
+| A2 | `/dev-ui-layout` | Feature chưa có file UI: đề xuất danh sách file + cây node từ design, dựng file `.json`, đồng bộ project Cocos Studio |
 | A4 | `/scope-check` | Đánh giá trước ước lượng |
 | B1–B7 | `/zoom-out` | Cần hiểu module/file lạ trước khi code |
 | B1–B7 | `/diagnose` | Bug không rõ nguyên nhân |
 | B1–B7 | `/dev-languagetool` (`status-draft`) | Tự tracking localization key/text phát sinh, thay đổi hoặc reuse vào `dev-status.md`, không đụng Excel |
+| B — Post-implementation | `/dev-mock` | Tự tạo/cập nhật mock trong game và hướng dẫn chạy cho phần đã implement, trước QA; chụp ảnh màn + quay GIF hiệu ứng, gửi user gallery `screens.md` review UI trước khi test logic |
+| B — Post-implementation | `/dev-tracking` | Tự trace/map và gắn tracking khi đủ gate; hỏi phần thiếu, reuse quyết định đã duyệt |
+| B — Art bàn giao dạng gói | `/dev-art-intake` | Chuẩn hóa gói art vào `textures/` + bảng gắn ảnh; chạy trước `/dev-ui-layout` và `/dev-art` |
+| B — Gắn ảnh, thêm / bỏ node UI | `/dev-ui-layout` | Áp bảng gắn ảnh của `dev-art-intake` hoặc thêm node design cần vào file `.json` (thay cho việc user làm tay trong Cocos Studio); chạy trước `/dev-art` |
+| B — Art có sẵn | `/dev-art` | Chỉ khi cần ghép/sync art và JSON/assets đã đủ; thiếu art ghi dependency |
 | B-QA | `/smoke-check` | Verify happy path acceptance criteria |
 | B-QA | `/qa-plan` | Sinh test cases edge cases |
 | B-QA | `/code-review` | Review trước merge |
 | B-QA | `/perf-profile` | Animation nặng hoặc nhiều node |
-| Done | `/dev-tracking` | Thêm client tracking cho GUI/flow cố định nếu feature/event cần log |
 | Done | `/dev-languagetool` (`excel-commit`) | Sau khi user confirm text, thêm/update các key `Excel = ⬜` vào Excel |
 | Done | `/changelog` | Ghi lại sau merge |
 

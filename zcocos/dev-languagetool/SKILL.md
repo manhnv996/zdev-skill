@@ -165,19 +165,21 @@ Cần đủ 3 thông tin trước khi ghi vào xlsx:
    - "Thêm vào cuối" → tự tìm `lastRow`
    - "Thêm từ dòng X" → kiểm tra dòng X có data không; nếu có → insert + shift down; nếu trống → ghi trực tiếp
 
-3. **Danh sách keys + nội dung** — cần ít nhất:
+3. **Danh sách keys + nội dung** — user chỉ cần đưa:
    - Key string (cột A)
    - Text tiếng Việt có dấu (cột B)
-   - Text tiếng Anh (cột C)
-   - `mm` / `thai` / `cn` / `cn2`: agent **tự dịch mặc định**, không để trống chờ translator
-   - `es` / `ru` / `in` / `id` / `tr`: dùng nguyên text tiếng Anh
 
-**Nếu thiếu bất kỳ mục nào → hỏi user trước khi chạy.**
+   Agent **tự dịch và tự chốt** các cột còn lại: không dừng hỏi xác nhận bản dịch, không để trống chờ người dịch, không nhắc "nhờ người dịch xác nhận":
+   - `en` (C), `mm` (D), `thai` (E), `cn` (G), `cn2` (H): agent dịch, bám thuật ngữ đã có trong file
+   - `es` / `ru` / `in` / `id` / `tr`: dùng nguyên text tiếng Anh, không dịch riêng
+   - User đưa sẵn bản dịch cột nào thì dùng đúng bản đó
+
+**Thiếu key, text VI hoặc vị trí thêm → hỏi user trước khi chạy.** Bản dịch không phải lý do để dừng hỏi; liệt kê bản dịch đã ghi trong báo cáo cuối.
 
 Ví dụ prompt hỏi:
 > Tôi cần thêm thông tin sau trước khi thêm keys:
 > - Thêm vào cuối file hay từ dòng cụ thể?
-> - Danh sách keys và text tiếng Việt/Anh?
+> - Danh sách keys và text tiếng Việt?
 
 **Chờ user cung cấp đủ → mới bắt đầu thực thi.**
 
@@ -222,9 +224,7 @@ Sau khi chuẩn hóa input, xác định **text VI final** trước khi ghi Exce
   - Không trace được tới `Name` trong UI `.json` → không tự thêm tag; report thiếu evidence để caller bổ sung đường dẫn UI hoặc xác nhận cách xử lý.
 - Sau khi chốt, dùng cùng một text VI final cho `dev-status.md` và Excel; không để hai nguồn lệch nhau.
 
-6. Nếu thiếu text EN:
-   - Agent có thể gợi ý bản EN dựa trên VI + ghi chú.
-   - Phải dừng hỏi user confirm bản EN trước khi ghi Excel.
+6. Text EN và các ngôn ngữ khác: agent tự dịch từ VI + ghi chú và chốt luôn theo Bước 0, không dừng hỏi confirm; liệt kê bản dịch đã ghi trong báo cáo cuối.
 7. Nếu thiếu vị trí thêm:
    - Gợi ý `thêm vào cuối file`.
    - Hỏi user confirm nếu prompt chưa nói rõ.
@@ -236,6 +236,40 @@ Sau khi ghi và verify Excel thành công:
 3. Không tự sửa `Key` hoặc `Ghi chú`.
 4. Chỉ sửa `Gợi ý text (VI)` khi normalize cơ học, tự thêm color tag sau khi verify UI JSON `text_`, hoặc khi user đã confirm text VI final theo rule ở trên.
 5. Nếu một phần key lỗi/trùng/chưa ghi được, chỉ mark `✅` cho key thành công và report key còn lại.
+6. Chạy export sang client theo mục ngay dưới.
+
+---
+
+## Excel Commit — Export sang client (bắt buộc sau khi ghi Excel)
+
+Áp dụng cho mọi lần `excel-commit` (Direct key list, Dev Status Source, Update existing), ngay sau khi Excel đã ghi và verify xong. Không sửa tay từng dòng `lang_*.json`.
+
+1. Chạy script export của repo `language_tool` (không mở cửa sổ, khoảng 30 giây):
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File D:\workspace\BidaMobile\language_tool\excel_to_json.ps1
+   ```
+
+   - Script đọc `input:` / `output:` trong `language_tool/config.txt` (mặc định ghi vào `Client/res/localize`), dùng cùng `Newtonsoft.Json.dll` nên ra file giống từng byte `ExcelToJson.exe`.
+   - **Không mở `ExcelToJson.exe`**: app có giao diện, phải bấm Generate, không báo khi xong và để lại một Excel chạy ẩn.
+   - Script báo `STOP` (workbook đang mở trong Excel, ô có `"` hoặc `\` chưa thoát làm JSON hỏng — xem `references/excel-commit.md`) → sửa nguyên nhân rồi chạy lại; không sửa tay json.
+2. Từ gốc repo Client, phân loại thay đổi:
+
+   ```bash
+   python .claude/skills/dev-languagetool/scripts/lang_diff.py --task-keys key_a,key_b
+   ```
+
+   Script so `res/localize` với git HEAD (từng dòng, giữ key trùng) và chia 4 nhóm:
+
+   | Nhóm | Nghĩa | Làm gì |
+   |---|---|---|
+   | task keys | Key của lần ghi này | Phải có đủ, text khớp Excel. Thiếu thì kiểm lại cột A / text rồi export lại |
+   | new keys | Key tính năng khác đã vào Excel mà client chưa có | Giữ; liệt kê trong báo cáo |
+   | text changed | Key ngoài task bị đổi chữ | Giữ, nhưng **nhắc nhẹ** user (cũ → mới); thường không ảnh hưởng gì |
+   | removed | Key có trong client mà Excel không có (thường là key nháp `status-draft` chưa lên Excel) | Cảnh báo rõ. `USED in src` thì hỏi user trước khi commit: thêm key vào Excel rồi export lại, hay giữ dòng cũ |
+
+   Script dừng với `STOP ... format` khi export đổi cả file (BOM, xuống dòng): không commit, báo user.
+3. Không tự commit `res/localize` (và `language_main.xlsx` trong repo `language_tool`) khi user chưa yêu cầu. Báo cáo cuối gồm bản dịch đã ghi và 4 nhóm trên.
 
 ---
 
@@ -321,9 +355,10 @@ Nếu không trace được key về node UI:
 - [ ] Nếu source là `dev-status.md`, chỉ lấy dòng `Excel = ⬜` trừ khi user yêu cầu khác
 - [ ] Phân loại mỗi row `⬜` là add mới, đã sync, hoặc update existing trước khi ghi
 - [ ] Check duplicate key ở cột A trước khi add
-- [ ] `mm` (D), `thai` (E), `cn` (G) đã dịch — không để trống chờ translator
+- [ ] `en` (C), `mm` (D), `thai` (E), `cn` (G) do agent dịch và chốt — không dừng hỏi, không chờ / không nhắc người dịch
 - [ ] `cn2` (H) là bản phồn thể của `cn`, không để trống
 - [ ] `es` (F), `ru` (I), `in` (J), `id` (K), `tr` (L) dùng tiếng Anh
+- [ ] Ô có `"` viết là `\"`, có `\` đứng riêng viết là `\\` (ô Excel là thân chuỗi JSON khi export)
 - [ ] Không có ô nào trong 12 cột bị bỏ trống khi verify
 - [ ] Xuống dòng viết bằng `\n` (2 ký tự), **không** có LF/CR thật trong ô — verify bằng cách quét `[char]10` / `[char]13`
 - [ ] Trước khi ghi Excel, đã check không có lock file `~$language_main.xlsx`
@@ -332,3 +367,5 @@ Nếu không trace được key về node UI:
 - [ ] Save file sau khi thêm
 - [ ] Verify bằng cách đóng workbook rồi mở lại bằng Excel COM read-only
 - [ ] Nếu source là `dev-status.md`, update `Excel` → `✅` chỉ cho key đã verify thành công
+- [ ] Đã export bằng `language_tool/excel_to_json.ps1` (không mở `ExcelToJson.exe`) và chạy `scripts/lang_diff.py`: task keys đủ; new keys liệt kê; text changed đã nhắc nhẹ; removed đã cảnh báo (hỏi user nếu còn dùng trong `src`)
+- [ ] Chưa commit `res/localize` / `language_main.xlsx` khi user chưa yêu cầu
