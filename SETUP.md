@@ -149,8 +149,9 @@ Cuối cùng nhắc mở phiên Claude Code mới để nạp plugin và MCP.
 | Plugin | Như mục 4, theo loại project: `godot-sim` (Godot 4), `cocos-sim` (cocos2d-x JS có simulator win32), `superpowers`, `zgodot` / `zcocos` của team GD (quy trình làm game Godot, chuyển game từ Cocos sang Godot), `zdeploy` khi cần deploy. Bỏ `query-bida-data` (chỉ cho số liệu Bida) |
 | MCP ztask | Như mục 5, khi project quản lý task trên ZTask |
 
-**Không dùng cho project khác:** `zcocos` (dev-*) và `zgodot` (dev-godot-*, bida2d-client-*). Các skill này gọi tới code và
-công cụ nằm trong repo Bida: `zcocos` bám PoolFunction, ModuleMgr, `res/content`, Cocos Studio của Bida Client; `zgodot` gọi
-`tools/feature/*`, `tools/qc/ztask_bugs.py`, `framework/dev/feature_runner.tscn`, `tests/features/run.gd`, lớp UI
-BaseScreen / PopupFrame của client_godot. Chép sang project khác thì skill gọi tới script và đường dẫn không có. Chờ bộ khung
-dùng chung tách từ client_godot (chưa làm).
+**`zcocos` (dev-*) và `zgodot` (dev-godot-*, bida2d-client-*):** thiết kế chuẩn cho project Bida. Project mới có thể tham
+khảo (quy trình docs → code → mock → art → tracking, cách chia skill) và chép sang rồi chỉnh theo code của project. Lưu ý khi
+chép: các bước trong skill gọi tới code và công cụ của repo Bida (`zcocos`: PoolFunction, ModuleMgr, `res/content`, Cocos
+Studio của Bida Client; `zgodot`: `tools/feature/*`, `framework/dev/feature_runner.tscn`, `tests/features/run.gd`,
+BaseScreen / PopupFrame của client_godot), project mới chưa có thì phải thay bằng cái tương ứng. Mặc định không cài hai bộ
+này cho project khác; chỉ chép khi user yêu cầu.
