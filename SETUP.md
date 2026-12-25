@@ -14,8 +14,10 @@ Lệnh viết cho Windows PowerShell; cùng tên lệnh dùng được trong bas
 - Mỗi người dùng token / tài khoản của chính mình; không lấy token của người khác.
 - Không tự chép đè vào repo dự án (Client, client_godot): skill tự viết nằm sẵn trong git của chúng.
 - Đầu phiên hỏi user **một lần** (gộp một câu, có mặc định):
-  1. Cài phần nào: Cocos (Bida Client), Godot (client_godot), skill global, plugin, MCP ztask. Mặc định: tất cả.
-  2. `<ws>` có phải `D:\workspace\BidaMobile` không.
+  1. Cài cho project Bida hay project khác (game mới…). Project khác: làm theo mục "Project khác Bida" ở cuối file,
+     hỏi thêm đường dẫn project.
+  2. Cài phần nào: Cocos (Bida Client), Godot (client_godot), skill global, plugin, MCP ztask. Mặc định: tất cả.
+  3. `<ws>` có phải `D:\workspace\BidaMobile` không.
 
 ## 1. Kiểm điều kiện
 
@@ -135,3 +137,20 @@ zps-godot --version
 
 Báo cáo user một bảng: phần, trạng thái (xong / bỏ qua vì đã có / còn thiếu), việc user còn phải làm. Không in token.
 Cuối cùng nhắc mở phiên Claude Code mới để nạp plugin và MCP.
+
+## Project khác Bida (game mới, project khác)
+
+`<project>` = thư mục project user chỉ định. Chỉ cài lớp dùng chung; vẫn theo mục 0, 1, 6, 7. Bỏ mục 2 (repo Bida).
+
+| Phần | Làm gì |
+|---|---|
+| Skill global, CLI `zps-ai`, `zps-godot` | Như mục 3, các dòng `zglobal-share` / `zps-ai` / `zps-godot` (cài cấp user, dùng cho mọi project) |
+| `zcocos-share` | Skill quy trình chung, không gắn engine (grill-me, tdd, code-review, qa-plan…). Hỏi user lấy hết hay chọn một phần; chép vào `<project>\.claude\skills\` (Codex: `<project>\.agents\skills\`). Project đã có skill cùng tên thì không chép đè, báo user |
+| Plugin | Như mục 4, theo loại project: `godot-sim` (Godot 4), `cocos-sim` (cocos2d-x JS có simulator win32), `superpowers`, `zgodot` / `zcocos` của team GD (quy trình làm game Godot, chuyển game từ Cocos sang Godot), `zdeploy` khi cần deploy. Bỏ `query-bida-data` (chỉ cho số liệu Bida) |
+| MCP ztask | Như mục 5, khi project quản lý task trên ZTask |
+
+**Không dùng cho project khác:** `zcocos` (dev-*) và `zgodot` (dev-godot-*, bida2d-client-*). Các skill này gọi tới code và
+công cụ nằm trong repo Bida: `zcocos` bám PoolFunction, ModuleMgr, `res/content`, Cocos Studio của Bida Client; `zgodot` gọi
+`tools/feature/*`, `tools/qc/ztask_bugs.py`, `framework/dev/feature_runner.tscn`, `tests/features/run.gd`, lớp UI
+BaseScreen / PopupFrame của client_godot. Chép sang project khác thì skill gọi tới script và đường dẫn không có. Chờ bộ khung
+dùng chung tách từ client_godot (chưa làm).
