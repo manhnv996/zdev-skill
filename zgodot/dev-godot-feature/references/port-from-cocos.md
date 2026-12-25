@@ -84,6 +84,7 @@ Thời điểm (ms) server gửi dạng long: đọc bằng `get_long()`, so v�
 | `BaseScreen` + `syncAllChild` | `.tscn` root `BaseScreen`, node đặt tên theo layout, `%Ten` + `@onready` |
 | `showDisable()` + `ActionGame.doZoomIn(root)` | `show_disable()` + `ActionGame.do_zoom_in(_frame)` trong `show_gui()` |
 | `onTouchEndEvent` switch theo nút | `bind_button(nút, handler)` |
+| `BaseScreen.extend` của slot, layer, icon lobby | `extends BaseView`: `bind_button`, `localize()` tự gọi (`BaseScreen` chỉ cho màn mở qua `GuiService`) |
 | `onKeyboardPress` | `on_keyboard_press()` |
 | `GameLoop.addFunction` đếm ngược | `_process` cập nhật khi đổi giây, hoặc `Timer` 1 giây, giờ lấy từ server |
 | `cc.TableView` + Slot | `CellTableView` (`framework/ui/cell_table_view.gd`, `docs/framework/README.md` mục 4a): `create_cell` instantiate slot `.tscn`, `bind_cell` gọi `set_info`; chỉ dựng ô trong khung như gốc. Danh sách ngắn, cố định mới dùng `ScrollContainer` + `VBoxContainer`/`GridContainer` |

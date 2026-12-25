@@ -165,13 +165,13 @@ func _fill(items: Array[XxxItem]) -> void:
 		slot.set_info(item)
 ```
 
-Nút trong slot: slot phát signal, màn chính `bind_button` hoặc nghe signal, giống `onTouchEndEvent` gốc nhưng có kiểu.
+Nút trong slot: slot `extends BaseView`, tự `bind_button(_btn, ...)` rồi phát signal có kiểu cho màn chính. `btn.pressed.connect` trực tiếp làm mất tiếng bấm và hiệu ứng tối (lỗi 23 file, 2026-12-25).
 
 Popup có nền riêng (không phải khung chung `PopupFrame`): root vẫn là `BaseScreen`, nền là `TextureRect` theo layout gốc, `show_gui()` gọi `show_disable()` rồi chạy đúng hiệu ứng mở của bản gốc bằng `Tween` (`ActionGame` chưa có hiệu ứng đó thì viết trong feature, ghi đề xuất G8). Nút màu chưa có trong `PopupButton` (`look`) thì dùng `TextureButton` với sprite gốc.
 
 ## Icon lobby
 
-Lobby cũ chưa có chỗ gắn feature mới (gate G9). Module vẫn có `can_show_icon()` và `open()`. Icon dựng thành `.tscn` riêng, root là `Control` cỡ đúng icon (không phải `BaseScreen`: `BaseScreen` tự phủ cả màn). Hook gắn vào lobby ghi trong design mục "Hook chờ nối vào code cũ".
+Lobby cũ chưa có chỗ gắn feature mới (gate G9). Module vẫn có `can_show_icon()` và `open()`. Icon dựng thành `.tscn` riêng, root là `Control` cỡ đúng icon, script `extends BaseView` (không phải `BaseScreen`: `BaseScreen` tự phủ cả màn). Hook gắn vào lobby ghi trong design mục "Hook chờ nối vào code cũ".
 
 Xem và chụp icon khi chưa có hook: dev launcher `--scene=res://scripts/[<nhóm>/]<id>/ui/<id>_lobby_icon.tscn` (icon có `setup(module)` thì launcher gọi). Test kiểm logic hiện/ẩn của icon qua `can_show_icon()`, không cần chụp.
 

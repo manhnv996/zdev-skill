@@ -124,11 +124,11 @@ Phần sau tiền tố:
 | Loại | Root | Script | Ai tạo |
 |---|---|---|---|
 | Gui | `Control` full rect, tên = class | `extends BaseScreen`, mở qua `GuiService` | module |
-| Layer | `Control`, cỡ = placeholder | `extends Control`, `set_info()`, `reload_data()`, `localize()` để Gui gọi xuống | instance `layer_<Role>` trong `.tscn` của Gui, con của `%node_Layer<Role>` |
-| Slot | `Control`, `custom_minimum_size` = cỡ một ô, con đặt theo góc trên trái | `extends Control`, `set_info(data)` | số ô cố định: code nhân vào `list_<Role>`; số ô theo dữ liệu: `CellTableView` tạo và dùng lại (`set_info` đặt lại hết trạng thái, `godot-ui-rules.md` mục 1) |
-| LobbyIcon | `Control` 67,5x67,5 (60x60 gốc) | `extends Control` | chưa nối lobby (framework mục 11) |
+| Layer | `Control`, cỡ = placeholder | `extends BaseView`, `set_info()`, `reload_data()` để Gui gọi xuống, `localize()` tự chạy | instance `layer_<Role>` trong `.tscn` của Gui, con của `%node_Layer<Role>` |
+| Slot | `Control`, `custom_minimum_size` = cỡ một ô, con đặt theo góc trên trái | `extends BaseView`, `set_info(data)` | số ô cố định: code nhân vào `list_<Role>`; số ô theo dữ liệu: `CellTableView` tạo và dùng lại (`set_info` đặt lại hết trạng thái, `godot-ui-rules.md` mục 1) |
+| LobbyIcon | `Control` 67,5x67,5 (60x60 gốc) | `extends BaseView` | chưa nối lobby (framework mục 11) |
 
-Layer, Slot, LobbyIcon không kế thừa `BaseScreen` (`BaseScreen._init` ép full rect, vòng đời đi qua `GuiService`).
+Layer, Slot, LobbyIcon kế thừa `BaseView`, không phải `Control` trần, cũng không phải `BaseScreen` (`BaseScreen._init` ép full rect, vòng đời đi qua `GuiService`). `BaseView` cho sẵn `bind_button()` (tiếng bấm, tối dần) và `localize()` tự gọi sau `_ready` và khi đổi ngôn ngữ (`docs/framework/README.md` mục "BaseView").
 
 **Khuôn Gui có art** (Cocos: `image_Bg` rỗng → `image_Bg2`, có ở 8/9 file Streak):
 

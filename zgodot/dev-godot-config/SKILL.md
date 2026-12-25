@@ -7,7 +7,7 @@ description: Use when creating or updating a typed BaseJSONConfig class for a fe
 
 **Mặc định `mode: auto` trên cả Claude và Codex:** AI tự chọn theo gate, ghi quyết định và tiếp tục; chỉ chờ duyệt khi user yêu cầu `interactive` rõ ràng. Quyền/phạm vi user đã cấp thắng gate mặc định: làm đúng phần đã cho phép, không hỏi lại. Chưa có quyền hoặc thiếu nguồn thì giữ phương án an toàn, ghi task bị hoãn và làm phần độc lập. Áp dụng `AGENTS.md` đã có trong ngữ cảnh; chỉ mở khi chưa biết hoặc đã đổi. Skill/reference cùng bộ lấy từ skill root thực đang đọc.
 
-Tạo hoặc cập nhật typed config bằng `BaseJSONConfig` (`game/framework/base/base_json_config.gd`, README base mục 3, 6). Godot không dùng `ConfigMgr`, `project.json`, `getInstance()`: module giữ một instance và gọi `init_with_file` trong `on_init`.
+Tạo hoặc cập nhật typed config bằng `BaseJSONConfig` (`game/framework/base/base_json_config.gd`, README base mục 3, 6). Godot không dùng `ConfigMgr`, `project.json`, `getInstance()`: module giữ một instance, trong `on_init` gọi `follow_server` (mặc định khi port, mục "Config server đẩy") hoặc `init_with_file` (chỉ `config.json` của feature mới). Không tự `JSON.parse_string` file config trong feature.
 
 ## Chọn flow
 
@@ -102,18 +102,34 @@ func get_gold_by_point(point: int) -> int:
 - Số trong JSON ra `float`: ép `int()` hay `float()` theo nghĩa, như `parseInt`/`parseFloat` gốc. Khoá của Dictionary JSON luôn là `String`.
 - Dữ liệu lồng thì dùng inner class có kiểu, không trả `Dictionary` thô ra ngoài.
 
-**Nối vào module** (file module có, kể cả khung vừa sinh):
+**Nối vào module** (file module có, kể cả khung vừa sinh). Port:
 
 ```gdscript
 const REWARD := "res://scripts/[<nhóm>/]<id>/data/XxxReward.json"
+## Đường dẫn trong ConfigMgr._listJSON* của gốc; server gửi tên trần hay cả đường dẫn đều khớp.
+const REWARD_FILE := "event/xxx/XxxReward.json"
 var reward := XxxRewardJSONConfig.new()
 
 func on_init() -> void:
-	if reward.init_with_file(REWARD) != OK:
+	if reward.follow_server(REWARD_FILE, REWARD) != OK:
 		push_error("<id>: config hỏng %s" % REWARD)
 ```
 
+Feature mới với `data/config.json` thì `config.init_with_file(CONFIG)`.
+
 Module chưa có thì không tạo, ghi vào báo cáo để task module nối.
+
+Feature có nhiều file: mỗi file một class như trên, thêm một class gom (`BattlePassCustomConfig`, `HeistEventConfig`) giữ các instance và nạp trong một vòng lặp.
+
+### Config server đẩy
+
+Lúc vào game server gửi danh sách config (1030), file nào lệch md5 thì client xin bản mới (1031). A/B test đổi config theo cách này, nên file không theo dõi sẽ chạy số của bản đóng gói dù người chơi thuộc nhóm test.
+
+**Khi nào dùng `follow_server`:** port thì mọi file (gốc nạp lại mọi file trong `_listJSON`, `_listJSONNew*` của `C/src/gamemgr/ConfigMgr.js`; `test_configs_follow_server` báo đỏ khi quên); feature mới thì khi design hay server nói có A/B test hoặc chỉnh số không cần build. Xem test đang có: `git -C <server> grep -n "<File>.json" <nhánh> -- conf/json/abtesting/testconfig`.
+
+- Đọc giá trị theo từng lần gọi thì xong ở đây. Có giá trị tính sẵn từ config, hoặc UI đang mở cần làm mới, thì `reward.reloaded.connect(<hàm của module>)`; không dùng lambda giữ chính config (vòng tham chiếu, config không bao giờ được giải phóng).
+- Config nạp trễ (static, đọc ở lần mở màn đầu) thì `on_init` gọi `ServerConfig.register(REWARD_FILE, REWARD)`, mẫu `TreasureHuntMap.register_configs()`. Nhiều nơi cùng đọc một config thì giữ một bản tĩnh `shared()` ngay trong class, mẫu `BuyGoldConfig`; class khác đọc cùng file thì gọi `follow_server` cùng tên để hai bên không lệch bản.
+- `init` phải trả `ERR_INVALID_DATA` khi sai dạng (C3): base dựa vào đó để bỏ bản server hỏng và quay về bản đóng gói. Kiểm cả từng dòng trước khi gán vào biến `Dictionary`: dòng sai dạng làm `init` dừng giữa chừng mà vẫn trả `OK`.
 
 ## Test
 
@@ -121,7 +137,8 @@ Module chưa có thì không tạo, ghi vào báo cáo để task module nối.
 - load file thật bằng `init_with_file`, ra `OK`, vài giá trị khớp JSON gốc;
 - mỗi getter, kể cả nhánh fallback;
 - sai dạng mà gốc không chịu (gốc đòi Dictionary mà nhận Array…): gọi thẳng `init([])` ra `ERR_INVALID_DATA`;
-- thiếu khoá mà gốc bỏ qua: `init({})` ra `OK` và getter trả fallback như gốc (C3).
+- thiếu khoá mà gốc bỏ qua: `init({})` ra `OK` và getter trả fallback như gốc (C3);
+- config dùng `follow_server`: đẩy 1031 giả rồi kiểm getter ra số mới (mẫu `game/tests/features/framework/test_server_pushed_configs.gd`).
 
 ## Flow B: JSON đổi
 
@@ -151,3 +168,5 @@ $G --headless --path game --script res://tests/features/run.gd -- --only=<id>
 | Đọc biến toàn cục của code cũ trong config | Tham số của getter |
 | Đăng ký config ở autoload, `project.godot`, chỗ dùng chung | Module giữ instance, gọi trong `on_init` |
 | Trả `Dictionary` thô | Field và inner class có kiểu |
+| Module tự nghe `NetworkService.config_updated`, tự `ServerConfig.path_of` | `follow_server`, cần thì nối `reloaded` |
+| Đọc file config bằng `JSON.parse_string` trong map, util, module, màn | Lớp con `BaseJSONConfig`; `test_configs_use_base` quét cả `scripts/`, không thêm file mới vào `HAND_READ` |

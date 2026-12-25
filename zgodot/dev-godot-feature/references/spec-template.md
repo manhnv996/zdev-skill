@@ -69,7 +69,7 @@ Port bắt buộc có bảng theo `dev-godot-art/references/port-ui.md` trước
 
 **Vùng danh sách** (port: `cc.TableView`, `ccui.ListView`, `ccui.ScrollView` thêm con theo dữ liệu; mới: danh sách trong GDD/mockup) ghi widget Godot ở cột Class/root hoặc ghi chú: số dòng do server, config, dữ liệu quyết định thì `CellTableView` (`dev-godot-art/references/godot-ui-rules.md` mục 1, port đối chiếu bảng widget của `port-from-cocos.md`); `ScrollContainer`/Box dựng hết chỉ cho danh sách ngắn cố định, kèm lý do. Câu "Godot không có <widget>" phải kèm kết quả tìm trong `game/framework/`.
 
-Chỉ UI live trong goal có task port/reuse; skip có bằng chứng, unresolved cần tra tiếp. Không bắt một JSON thành một TSCN. Tên UI port/new theo chuẩn feature-first/viết tắt của skill art: stem .gd/.tscn khớp class/root, không sao chép tên gui... hoặc class template lệch vai trò. Gui extends BaseScreen, Layer/Slot/Icon extends Control. Mỗi quan hệ gộp/tách/reuse phải phủ đủ state/flow.
+Chỉ UI live trong goal có task port/reuse; skip có bằng chứng, unresolved cần tra tiếp. Không bắt một JSON thành một TSCN. Tên UI port/new theo chuẩn feature-first/viết tắt của skill art: stem .gd/.tscn khớp class/root, không sao chép tên gui... hoặc class template lệch vai trò. Gui extends BaseScreen, Layer/Slot/Icon extends BaseView. Mỗi quan hệ gộp/tách/reuse phải phủ đủ state/flow.
 
 ### <màn> `ui/<id>_<màn>.tscn`
 Layout gốc thực theo mapping: `C/res/content/<x>/<layout>.json`, không suy tên từ class. Gui: root Control, script BaseScreen; popup dùng show_disable + ActionGame.do_zoom_in. Layer/Slot/Icon: root/script Control, cỡ và vòng đời theo vai trò.

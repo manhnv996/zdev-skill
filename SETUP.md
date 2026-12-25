@@ -51,7 +51,7 @@ Repo đã có thì không clone lại; không tự pull / đổi nhánh khi repo
 |---|---|---|
 | `zcocos/` (dev-* Cocos) | Không chép: đã nằm trong git của `<ws>\Client\.claude\skills` | 10 thư mục `dev-*` có trong `<ws>\Client\.claude\skills` |
 | `zcocos-share/` | Chép từng thư mục skill vào `<ws>\Client\.claude\skills\` và `<ws>\Client\.agents\skills\` (cả hai bị gitignore trong Client). Trùng tên mà khác nội dung thì hỏi user | 43 thư mục có mặt |
-| `zgodot/` (dev-godot-*) | Không chép: đã nằm trong git của `<ws>\client_godot\.claude\skills`. `dev-godot-ui-spec` chỉ dành cho STM-Godot | 13 thư mục có trong `<ws>\client_godot\.claude\skills` |
+| `zgodot/` (dev-godot-*) | Không chép: đã nằm trong git của `<ws>\client_godot\.claude\skills` | 13 thư mục có trong `<ws>\client_godot\.claude\skills` |
 | `zglobal-share/zps-ai`, `zasset-3d-model`, `zasset-3d-from-outlines` | Chép vào `%USERPROFILE%\.claude\skills\` (Codex: `%USERPROFILE%\.agents\skills\`) | Thư mục có mặt |
 | CLI `zps-ai` | `zps-ai doctor --json`; chưa có thì `irm https://zps-ai-console.zingplay.com/cli/install.ps1 \| iex` (lệnh cài chính thức của portal ZPS), mở terminal mới | `zps-ai doctor --json` chạy được; chưa đăng nhập → mục 6 |
 | `zps-godot`, `zps-godot-build` | Không chép tay: `npx -y --@zp:registry=https://npm.zingplay.dev/ @zp/zps-godot@latest setup` (cài CLI + skill) | `zps-godot --version` |

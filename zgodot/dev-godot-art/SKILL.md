@@ -71,7 +71,7 @@ Tên file/class/root của **cả port và new** dùng chuẩn feature-first: `u
    python -B tools/feature/layout_to_tscn.py <layout.json> --name <ClassGodotĐãChuẩnHóa> -o game/scripts/[<nhóm>/]<id>/ui/<tên_đích_đã_chốt>.tscn
    ```
 
-   - **Root:** tên khớp class Godot. Gui: Control full rect, script extends BaseScreen; Layer/Slot/Icon: sửa khung converter theo vai trò/cỡ, script extends Control. Không giữ root full rect của tool cho mọi component.
+   - **Root:** tên khớp class Godot. Gui: Control full rect, script extends BaseScreen; Layer/Slot/Icon: sửa khung converter theo vai trò/cỡ, script extends BaseView. Không giữ root full rect của tool cho mọi component.
    - **Thu theo bề ngang màn:** grep cả thư mục tính năng gốc (`scaleBgrTo|checkFitScreen|winSize`), mỗi chỗ một dòng đối chiếu (đã port bằng `HudStyle.fit_to_width` ở `file:dòng`, hay bỏ kèm lý do) trong spec, gồm popup, màn hướng dẫn, lớp con; node bám mép dời ở cả màn hẹp (`references/cocos-widget-parity.md` dòng "Thu theo bề ngang màn"); converter không tự làm.
    - **Layer gốc 1136x640** thành `Control` 1278x720 đặt giữa màn (anchor 0.5, offset ±639, ±360), vì màn Godot rộng hơn (canvas cao 720, rộng 1080..1440 theo tỉ lệ máy, `App.fit_screen_ratio`). Node cờ "bám mép" dùng anchor mép tương ứng của màn, không đặt toạ độ tuyệt đối.
    - **Node con của Layer có cờ "cỡ theo % cha"** (nút phủ cả màn `btn_Hide`, nền tối): bản gốc giãn theo cả màn, nên đặt thẳng dưới root với anchor theo đúng % đó (1, 1 là full rect), không đặt trong Layer giữa màn.

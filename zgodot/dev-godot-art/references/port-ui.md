@@ -23,7 +23,7 @@ Dùng cùng chuẩn tên UI với feature mới: mục 3 của `new-ui-split.md`
 - Hậu tố theo vai trò thật: `main_gui`, `reward_gui`, `guide_gui`, `layer_<role>`, `node_<role>_slot`, `lobby_icon`… Không giữ `gui_`/`Gui` đứng đầu hoặc tên template từ feature khác chỉ vì legacy đặt vậy.
 - `.tscn` và `.gd` cùng stem; `class_name` và tên root scene cùng tên PascalCase có tiền tố feature tương ứng. Giữ acronym chuẩn (`SCEventMainGui`). Khi kế thừa class UI dùng chung, vẫn chuẩn hóa class/root của scene feature, không đổi class base của hệ khác.
 - Ví dụ `id=lucky_wheel`, class JS `LegacyRewardDialog` nạp `guiReward.json`: đích `ui/lucky_wheel_reward_gui.tscn` + `.gd`, `class_name LuckyWheelRewardGui`, root `LuckyWheelRewardGui`. Hai tên Cocos khác nhau chỉ là cột nguồn, không làm chuẩn đặt tên Godot.
-- Gui root `Control`/`BaseScreen`; Layer, Slot, LobbyIcon là `Control` với script tương ứng. Converter mặc định tạo khung màn full rect: component phải sửa root/cỡ/anchor theo vai trò, không kế thừa BaseScreen chỉ vì tool sinh ra như vậy.
+- Gui root `Control`/`BaseScreen`; Layer, Slot, LobbyIcon root `Control`, script `extends BaseView` (gốc cho cả nhóm này kế thừa `BaseScreen` để có tiếng bấm, hiệu ứng tối, dịch chữ). Converter mặc định tạo khung màn full rect: component phải sửa root/cỡ/anchor theo vai trò, không kế thừa BaseScreen chỉ vì tool sinh ra như vậy.
 
 Tên node con mặc định giữ theo layout để so tọa độ/bind dễ; việc chuẩn hóa file/class/root không bắt buộc đổi mọi node. Node đổi loại hoặc tên sai vai trò cần sửa thì ghi mapping và cập nhật mọi bind. Không tự đổi protocol, key localize/tracking hay tên asset để khớp class mới.
 
