@@ -1,0 +1,23 @@
+feature: "login"
+
+code:
+  spec:      specs/login/code/spec.md
+  plan:      specs/login/code/plan.md
+  impl:      client/modules/login/
+  nodes:     specs/login/design/nodes.md
+
+rules:
+  art:       docs/rules/art-conventions.md
+
+rubrics:
+  art:       docs/rubrics/art-rubric.md
+
+output:
+  suggest_input: specs/login/art/suggest-input.json
+  art_suggest:   specs/login/art/art-suggest.md
+  plan:          specs/login/art/plan.md
+  preview:       client/preview/login/PreviewLogin.tscn
+  showcase:      client/preview/login/ShowcaseLogin.tscn
+  review:        specs/login/art/review.md
+  grader:        specs/login/art/grader.md
+  assets:        client/assets/login/

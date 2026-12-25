@@ -1,0 +1,12 @@
+entities:
+  - id: ENT.Thing
+    kind: runtime
+    note: "Runtime DTO carrying amount touched by handlers in this feature."
+    fields:
+      - { name: amount, type: int, cite: "client.js:10" }
+    cite: "client.js:9"
+  - id: ENT.OfferCatalog
+    kind: resource
+    note: "Static catalog of offers loaded at boot, drives shop UI."
+    source_file: config.json
+    cite: "client.js:5"

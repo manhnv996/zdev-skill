@@ -1,0 +1,22 @@
+feature: "login"
+
+art:
+  scene:     client/modules/login/login_main.tscn
+  showcase:  client/preview/login/ShowcaseLogin.tscn
+  assets:    client/assets/login/
+  suggest:   specs/login/art/art-suggest.md
+  plan:      specs/login/art/plan.md
+  review:    specs/login/art/review.md
+
+rules:
+  polish:    docs/rules/polish-conventions.md
+
+rubrics:
+  polish:    docs/rubrics/polish-rubric.md
+
+output:
+  spec:      specs/login/polish/spec.md
+  e2e:       specs/login/polish/e2e.md
+  test:      specs/login/polish/test.md
+  review:    specs/login/polish/review.md
+  grader:    specs/login/polish/grader.md

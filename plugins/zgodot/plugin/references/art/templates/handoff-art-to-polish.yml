@@ -1,0 +1,23 @@
+# handoff/art-to-polish.yml — template
+# File này do `zgodot:art` tạo ra tại specs/{feature}/handoff/art-to-polish.yml
+# Đọc bởi: zgodot:polish (spec, e2e, review, grader)
+
+feature: {feature}
+
+art:
+  scene:     client/modules/{feature}/{feature}_main.tscn
+  showcase:  client/modules/{feature}/{feature}.showcase.gd
+  assets:    client/assets/{feature}/
+  suggest:   specs/{feature}/art/art-suggest.md
+
+rules:
+  polish:    docs/rules/polish-conventions.md
+
+rubrics:
+  polish:    docs/rubrics/polish-rubric.md
+
+output:
+  spec:      specs/{feature}/polish/spec.md
+  e2e:       specs/{feature}/polish/e2e.md
+  review:    specs/{feature}/polish/review.md
+  grader:    specs/{feature}/polish/grader.md

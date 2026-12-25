@@ -1,0 +1,24 @@
+feature: "{feature}"
+
+design:
+  nodes:     specs/{feature}/design/nodes.md
+  flow:      specs/{feature}/design/flow.md
+  data:      specs/{feature}/design/data.yaml
+  protocol:  specs/{feature}/design/protocol.yaml
+  scenarios: specs/{feature}/design/scenarios.yaml
+  review:    specs/{feature}/design/review.md
+
+rules:
+  code:      docs/rules/code-conventions.md
+
+rubrics:
+  code:      docs/rubrics/code-rubric.md
+
+output:
+  spec:      specs/{feature}/code/spec.md
+  plan:      specs/{feature}/code/plan.md
+  testcases: specs/{feature}/code/testcases.md
+  review:    specs/{feature}/code/review.md
+  grader:    specs/{feature}/code/grader.md
+  impl:      client/modules/{feature}/
+  tests:     client/tests/{feature}/

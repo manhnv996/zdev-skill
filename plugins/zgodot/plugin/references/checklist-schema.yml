@@ -1,0 +1,40 @@
+# checklist.yml — Schema chuẩn
+# Tạo tại: specs/{feature}/checklist.yml
+# Tạo bởi: skill zgodot-design (Bước 0)
+# Cập nhật bởi: từng skill sau khi hoàn thành step của mình
+#
+# Quy tắc:
+# - Giá trị hợp lệ: pending | done | skipped
+# - Không thêm key ngoài schema này — các skill verify theo key cố định
+# - "skipped" dùng khi step không áp dụng cho feature này (vd: không có server → protocol skipped)
+
+feature: "{feature}"
+
+design:
+  clarify: pending       # zgodot-design-clarify
+  gen: pending           # zgodot-design-gen
+  review: pending        # zgodot-design-gen (self-review)
+  grader: pending        # zgodot-design-gen (grader script)
+
+code:
+  spec: pending          # zgodot-code-spec
+  plan: pending          # zgodot-code-plan
+  impl: pending          # zgodot-code-impl
+  test: pending          # zgodot-code-tdd
+  testcases: pending     # zgodot-code-testcase
+  review: pending        # zgodot-code-review
+  grader: pending        # zgodot-code-grader
+
+art:
+  spec: pending          # zgodot-art-suggest
+  plan: pending          # zgodot-art-plan
+  impl: pending          # zgodot-art-impl
+  showcase: pending      # zgodot-art-showcase
+  review: pending        # zgodot-art-review
+  grader: pending        # zgodot-art-grader
+
+polish:
+  spec: pending          # zgodot-polish-spec
+  e2e: pending           # zgodot-polish-e2e
+  review: pending        # zgodot-polish-review
+  grader: pending        # zgodot-polish-grader

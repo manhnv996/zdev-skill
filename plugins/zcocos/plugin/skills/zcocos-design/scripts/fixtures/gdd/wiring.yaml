@@ -1,0 +1,5 @@
+connections:
+  - { id: WIRE.act, emitter: SURFACEA.SIG.act_requested, handler: MODA.do_act, cite: "client.js:40" }
+  - { id: WIRE.error_recv, source: MODA.SIG.failed, target: SURFACEA.R.to_error, cite: "client.js:41" }
+deferred:
+  - { id: WIRE.future, desc: "post-act fanout (not ported)", cite: "client.js:42" }

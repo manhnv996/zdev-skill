@@ -1,0 +1,22 @@
+# handoff/code-to-art.yml — template
+# File này do `zgodot:code` tạo ra tại specs/{feature}/handoff/code-to-art.yml
+# Đọc bởi: zgodot:art (spec, impl, review, grader)
+
+feature: {feature}
+
+code:
+  spec:   specs/{feature}/code/spec.md
+  impl:   client/modules/{feature}/
+  nodes:  specs/{feature}/design/nodes.md
+
+rules:
+  art:    docs/rules/art-conventions.md
+
+rubrics:
+  art:    docs/rubrics/art-rubric.md
+
+output:
+  spec:   specs/{feature}/art/spec.md
+  review: specs/{feature}/art/review.md
+  grader: specs/{feature}/art/grader.md
+  assets: client/assets/{feature}/

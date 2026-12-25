@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["procedures"],
+  "$defs": {
+    "step": {
+      "type": "object", "additionalProperties": false,
+      "required": ["desc", "cite"],
+      "properties": {
+        "desc": {"type": "string"},
+        "reads": {"type": "array", "items": {"type": "string"}},
+        "writes": {"type": "array", "items": {"type": "string"}},
+        "cross_feature": {"type": "array", "items": {"$ref": "#/$defs/cross_feature"}},
+        "cite": {"type": "string"}
+      }
+    },
+    "branch": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case", "steps", "cite"],
+      "properties": {
+        "case": {"type": "string"},
+        "condition": {"type": "string"},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+        "cross_feature": {"type": "array", "items": {"$ref": "#/$defs/cross_feature"}},
+        "cite": {"type": "string"}
+      }
+    },
+    "cross_feature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["call", "target", "cite"],
+      "properties": {
+        "call": {"type": "string"},
+        "target": {"type": "string"},
+        "trigger": {"type": "string"},
+        "cite": {"type": "string"}
+      }
+    }
+  },
+  "properties": {
+    "procedures": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "owner", "note", "cite"],
+        "anyOf": [
+          {"required": ["steps"]},
+          {"required": ["branches"]}
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "owner": {"type": "string"},
+          "note": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "enum": ["trigger_handler", "preparation", "response_handler", "retry_timeout", "persistence"]},
+          "trigger": {"type": "string"},
+          "cmd": {"type": "string"},
+          "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}},
+          "branches": {"type": "array", "items": {"$ref": "#/$defs/branch"}},
+          "reads": {"type": "array", "items": {"type": "string"}},
+          "writes": {"type": "array", "items": {"type": "string"}},
+          "cross_feature": {"type": "array", "items": {"$ref": "#/$defs/cross_feature"}},
+          "cite": {"type": "string"}
+        }
+      }
+    }
+  }
+}

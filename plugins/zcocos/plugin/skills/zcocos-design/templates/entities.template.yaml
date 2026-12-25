@@ -1,0 +1,17 @@
+# entities.yaml — internal Godot classes 1:1 from gdd entities.yaml.
+# Every entity: id, gdd_ref (= ENT.* id in gdd), kind, note (copied verbatim from gdd), cite (cocos file:line copied from gdd), + one of fields/source_file.
+# Godot fields: extends (ARCHITECTURE.md § Class taxonomy), path (Module pattern), fields[].default, optional gd_type.
+# Per-field note (optional) — copy verbatim from gdd if present.
+# Dropped entity -> dropped[] (NOT a class entry).
+entities:
+  - id: "ENT.{{Name}}"
+    gdd_ref: "ENT.{{Name}}"
+    kind: "runtime"                 # resource|runtime|autoload
+    note: "{{copied verbatim từ gdd entity.note}}"
+    extends: "{{BaseClass}}"
+    path: "{{module_path}}/resources/{{snake}}.gd"
+    fields:
+      - { name: "{{snake}}", type: "{{wire_type}}", gd_type: "{{GodotType}}", default: "{{default}}", note: "{{optional — copy từ gdd field.note nếu có}}", cite: "{{file:line}}" }
+    cite: "{{file:line}}"
+dropped:
+  - { gdd_ref: "ENT.{{Name}}", reason: "unused / cross-feature", cite: "{{file:line}}" }

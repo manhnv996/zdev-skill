@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["usecases"],
+  "properties": {
+    "usecases": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "gdd_ref", "actor", "main_flow", "cite"],
+        "properties": {
+          "id": {"type": "string"},
+          "gdd_ref": {"type": "string"},
+          "actor": {"type": "string"},
+          "preconditions": {"type": "string"},
+          "postconditions": {"type": "string"},
+          "main_flow": {"type": "string"},
+          "main_flow_diagram": {"type": "string"},
+          "alt_flows": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["id", "kind", "cite"],
+              "properties": {
+                "id": {"type": "string"},
+                "kind": {"enum": ["edge", "error"]},
+                "desc": {"type": "string"},
+                "diagram": {"type": "string"},
+                "cite": {"type": "string"}
+              }
+            }
+          },
+          "linked": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "cite": {"type": "string"}
+        }
+      }
+    },
+    "dropped": {"$ref": "#/$defs/dropped"}
+  },
+  "$defs": {
+    "dropped": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["gdd_ref", "reason", "cite"],
+        "properties": {"gdd_ref": {"type": "string"}, "reason": {"type": "string"}, "cite": {"type": "string"}}
+      }
+    }
+  }
+}

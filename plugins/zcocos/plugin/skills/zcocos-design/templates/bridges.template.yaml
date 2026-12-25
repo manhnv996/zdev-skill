@@ -1,0 +1,18 @@
+# bridges.yaml — native plugin bridges 1:1 from gdd bridges.yaml. Signal name EXACT from gdd.
+# bridge: id, gdd_ref (= BR.*), available, signals[], cite. signal: name, gdd_ref (= BR.X.signame), cite.
+# Copy porter-critical fields from gdd verbatim: note, platform (android|ios|both|web), lifecycle; invoke.returns_via (callback|sync).
+bridges:
+  - id: "BR.{{Name}}"
+    gdd_ref: "BR.{{Name}}"
+    native_module: "{{SDK}}"
+    note: "{{copied verbatim từ gdd bridge.note}}"
+    platform: "{{android|ios|both|web}}"
+    lifecycle: "{{when invoked; callback sync/async, single-shot/streamed}}"
+    path: "{{module_path}}/{{snake}}_bridge.gd"
+    available: "stub"              # stub|ready|tbd
+    signals:
+      - { name: "{{signal}}", gdd_ref: "BR.{{Name}}.{{signal}}", payload: "{{type}}", cite: "{{file:line}}" }
+    invoke:
+      - { name: "{{method}}", args: "{{args}}", returns_via: "{{callback|sync}}", cite: "{{file:line}}" }
+    cite: "{{file:line}}"
+dropped: []

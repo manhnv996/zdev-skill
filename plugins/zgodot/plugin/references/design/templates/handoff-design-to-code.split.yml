@@ -1,0 +1,29 @@
+# handoff/design-to-code.yml — split layout
+# Dùng khi: feature lớn (có index.md + subfolders nodes/, flow/, scenarios/)
+# Tạo tại: specs/{feature}/handoff/design-to-code.yml
+
+feature: "{feature}"
+
+design:
+  index:     specs/{feature}/design/index.md
+  nodes:     specs/{feature}/design/nodes/
+  flow:      specs/{feature}/design/flow/
+  data:      specs/{feature}/design/data.yaml
+  protocol:  specs/{feature}/design/protocol.yaml
+  scenarios: specs/{feature}/design/scenarios/
+  review:    specs/{feature}/design/review.md
+
+rules:
+  code: docs/rules/code-conventions.md
+
+rubrics:
+  code: docs/rubrics/code-rubric.md
+
+output:
+  spec:      specs/{feature}/code/spec.md
+  plan:      specs/{feature}/code/plan.md
+  testcases: specs/{feature}/code/testcases.md
+  review:    specs/{feature}/code/review.md
+  grader:    specs/{feature}/code/grader.md
+  impl:      client/modules/{feature}/
+  tests:     client/tests/{feature}/

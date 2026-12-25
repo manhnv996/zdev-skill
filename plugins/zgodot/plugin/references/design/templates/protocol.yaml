@@ -1,0 +1,68 @@
+# protocol.yaml — template
+# File này do `zgodot-design-gen` tạo ra tại specs/{feature}/design/protocol.yaml
+# Đọc bởi: zgodot:code — để implement client↔server communication
+#
+# Quy tắc cmd_id:
+#   - Là số int (short, 2 bytes big-endian) — dùng chung cho cả send lẫn recv
+#   - Định nghĩa trong: client/modules/frameworks/network/cmd_define.gd (class CmdDefine)
+#   - Dải số theo nhóm:
+#       0–99    SYSTEM
+#       1000–1199  LOBBY
+#       2000–2999  BOARD (in-game)
+#       4000–4999  EVENTS
+#       6000–6999  FEATURES  ← feature mới thường nằm đây
+#       8000–8999  PAYMENT
+#       9000+   ADMIN
+#   - Nếu feature chưa có cmd_id: ghi cmd_id: TBD và ghi chú chờ backend assign
+#
+# Nếu feature không có network call: ghi "no_network: true" và bỏ các section còn lại
+
+feature: "{feature}"
+
+client_to_server:
+  - name: "{FEATURE}_INFO"           # tên constant trong CmdDefine (UPPER_SNAKE)
+    cmd_id: 6001                     # số thực tế từ CmdDefine hoặc TBD nếu chưa có
+    packet: "{Feature}InfoSend"      # class name của send packet (.gd file)
+    payload:
+      - name: user_id
+        type: int
+    when: "Mô tả khi nào client gửi — vd: khi panel mở lần đầu"
+
+  - name: "{FEATURE}_CLAIM"
+    cmd_id: 6002
+    packet: "{Feature}ClaimSend"
+    payload:
+      - name: item_id
+        type: int
+    when: "Mô tả khi nào client gửi"
+
+server_to_client:
+  - name: "{FEATURE}_INFO"           # cùng cmd_id với send nếu là request/response
+    cmd_id: 6001
+    packet: "{Feature}InfoRecv"      # class name của recv packet (.gd file)
+    payload:
+      - name: items
+        type: Array
+      - name: error_code
+        type: int
+        default: 0
+    when: "Server phản hồi sau khi client gửi {FEATURE}_INFO"
+
+  - name: "{FEATURE}_CLAIM"
+    cmd_id: 6002
+    packet: "{Feature}ClaimRecv"
+    payload:
+      - name: new_balance
+        type: int
+      - name: error_code
+        type: int
+        default: 0
+    when: "Server phản hồi sau khi client gửi {FEATURE}_CLAIM"
+
+error_codes:
+  - code: 0
+    meaning: "Thành công"
+    client_action: "Xử lý bình thường"
+  - code: 1
+    meaning: "Mô tả lỗi cụ thể"
+    client_action: "Hiện thông báo, retry hoặc fallback"

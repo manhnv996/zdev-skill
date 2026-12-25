@@ -1,0 +1,29 @@
+commands:
+  - id: CMD.1.ACT
+    gdd_ref: CMD.1.ACT
+    cmd_id: 1
+    wiring: C2S
+    controller: 1
+    note: "Client gửi action lên server (token + kind) khi người chơi thao tác."
+    fields:
+      - { name: token, type: string, gd_type: String, cite: "client.js:10" }
+      - { name: kind, type: int, gd_type: int, cite: "client.js:11" }
+  - id: CMD.2.LIST
+    gdd_ref: CMD.2.LIST
+    cmd_id: 2
+    wiring: S2C
+    note: "Server push danh sách item (có bonus điều kiện) xuống client; client chỉ nhận."
+    fields:
+      - { name: count, type: short, gd_type: int, note: "list size prefix", cite: "client.js:12" }
+      - group: items
+        repeat: "count"
+        cite: "client.js:13"
+        fields:
+          - { name: item_id, type: int, gd_type: int, cite: "client.js:13" }
+          - { name: ratio, type: float, gd_type: float, cite: "client.js:13" }
+      - group: bonus
+        when: "flags & 1"
+        fields:
+          - { name: bonus_id, type: long, gd_type: int, cite: "client.js:13" }
+dropped:
+  - { gdd_ref: CMD.3.GHOST, reason: "DEAD (gdd wiring: DEAD) — client không send/receive", cite: "client.js:14" }

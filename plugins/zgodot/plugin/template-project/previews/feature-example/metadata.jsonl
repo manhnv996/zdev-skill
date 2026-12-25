@@ -1,0 +1,7 @@
+{"file": "bg_main.png", "node": "BgMain", "type": "background", "position": [0, 0], "size": [1080, 1920], "z_index": 0}
+{"file": "panel_body.png", "node": "PanelBody", "type": "panel", "position": [140, 400], "size": [800, 1000], "z_index": 1, "nine_patch": {"left": 20, "right": 20, "top": 20, "bottom": 20}}
+{"file": "btn_close_normal.png", "node": "BtnClose", "type": "button", "position": [860, 380], "size": [80, 80], "z_index": 10, "states": ["normal", "pressed", "hover"]}
+{"file": "lbl_title_bg.png", "node": "Header", "type": "panel", "position": [140, 340], "size": [800, 80], "z_index": 2}
+{"file": "item_card_normal.png", "node": "ItemCard", "type": "item", "position": [0, 0], "size": [240, 300], "z_index": 5, "states": ["normal", "selected"], "note": "template cho 1 item, instantiate nhiều lần"}
+{"file": "spinner.png", "node": "Spinner", "type": "spinner", "position": [490, 900], "size": [100, 100], "z_index": 20, "note": "visible khi state = LOADING"}
+{"file": "empty_state.png", "node": "EmptyState", "type": "illustration", "position": [290, 700], "size": [500, 400], "z_index": 5, "note": "visible khi state = EMPTY"}

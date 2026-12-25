@@ -1,0 +1,7 @@
+usecases:
+  - id: UC.act
+    gdd_ref: UC.act
+    actor: user
+    main_flow: "tap act -> CMD.1.ACT -> DONE"
+    linked: [CMD.1.ACT, ENT.Thing]
+    cite: "client.js:58"

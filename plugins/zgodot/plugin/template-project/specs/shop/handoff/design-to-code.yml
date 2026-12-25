@@ -1,0 +1,24 @@
+feature: "shop"
+
+design:
+  nodes:     specs/shop/design/nodes.md
+  flow:      specs/shop/design/flow.md
+  data:      specs/shop/design/data.yaml
+  protocol:  specs/shop/design/protocol.yaml
+  scenarios: specs/shop/design/scenarios.yaml
+  review:    specs/shop/design/review.md
+
+rules:
+  code:      docs/rules/code-conventions.md
+
+rubrics:
+  code:      docs/rubrics/code-rubric.md
+
+output:
+  spec:      specs/shop/code/spec.md
+  plan:      specs/shop/code/plan.md
+  testcases: specs/shop/code/testcases.md
+  review:    specs/shop/code/review.md
+  grader:    specs/shop/code/grader.md
+  impl:      client/modules/shop/
+  tests:     client/tests/shop/

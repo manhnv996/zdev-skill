@@ -1,0 +1,26 @@
+# entities.yaml — internal entity + field 1:1. required: id, kind, note, cite + (fields OR source_file).
+# Optional: extends (= ENT.* id của parent entity, khi entity X extend từ entity Y trong source —
+#   vd cocos `var SmsGoldPack = PaymentGoldPack.extend({})` → SmsGoldPack.extends = ENT.PaymentGoldPack).
+#   Bỏ qua nếu parent là framework base (cc.Class) hoặc cross-feature/external.
+# Two patterns:
+#   A) fields[] — for DTOs / runtime state / enums: enumerate name/type/cite (+ optional per-field note).
+#   B) source_file — for ANY JSON config file (client only). Subagent emits only id/kind/note/source_file/cite.
+#      Code phase will convert JSON → .tres (single `data: Dictionary` field holding parsed JSON).
+#      Runtime reads via `(load(...) as XConfig).data["key"]`. No shape/consumed_paths/fields needed —
+#      structure is the JSON file itself; impl learns it by Reading the JSON.
+entities:
+  # ---- A) field-enumerated entity (DTO / runtime state / enum) ----
+  - id: "ENT.{{Name}}"
+    kind: "{{resource|runtime|autoload}}"
+    extends: "ENT.{{ParentName}}"   # optional — only if entity extends another in-feature entity
+    note: "{{entity dùng để làm gì, role trong feature, ai read/write — 1-2 câu}}"
+    fields:
+      - { name: "{{field}}", type: "{{type}} ({{value/JSON-provenance/cross-feature note}})", note: "{{optional: ý nghĩa field, vd 'session token nhận từ CMD 0 handshake, dùng để reconnect'}}", cite: "{{file:line}}" }
+    cite: "{{file:line}}"
+
+  # ---- B) JSON config — opaque source_file; code phase converts to .tres ----
+  - id: "ENT.{{ConfigName}}"
+    kind: "resource"
+    note: "{{config gì, drive flow nào, vd 'catalog gold pack — PaymentModule load tại boot, drive UI store shop'}}"
+    source_file: "{{path/to/config.json}}"   # value SoT — relative to client_path; code phase converts to .tres
+    cite: "{{file:line}}"                     # loader site in code (where the config is read/parsed)

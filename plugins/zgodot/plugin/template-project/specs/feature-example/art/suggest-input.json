@@ -1,0 +1,23 @@
+{
+    "feature": "feature-example",
+    "images": [
+        "previews/feature-example/bg_main.png",
+        "previews/feature-example/panel_body.png",
+        "previews/feature-example/item_card_normal.png"
+    ],
+    "signals": [
+        "item_selected(item_id: String) → highlight selected card, emit to parent",
+        "panel_closed()               → play close animation then queue_free",
+        "state_changed(State.LOADING) → show spinner, hide body content",
+        "state_changed(State.IDLE)    → hide spinner, fade in body content",
+        "state_changed(State.EMPTY)   → show empty_state illustration",
+        "state_changed(State.ERROR)   → show error_label, shake animation"
+    ],
+    "interactions": [
+        "tap item card → select + visual feedback (scale 1.05 flash)",
+        "tap X button → close panel with animation",
+        "scroll item list → smooth scroll, no snap",
+        "tap retry button (error state) → loading state again"
+    ],
+    "description": "Panel dạng bottom sheet hiển thị danh sách items dạng grid 3 cột. Preview cho thấy layout có header cố định và body scrollable. Đề xuất: thêm shimmer loading thay vì spinner đơn giản; card selected nên có border highlight rõ ràng; empty state nên có CTA button."
+}

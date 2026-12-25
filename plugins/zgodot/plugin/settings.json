@@ -1,0 +1,46 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git *)",
+      "Bash(npm *)",
+      "Bash(python *)",
+      "Bash(node *)",
+      "Bash(my-tool *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(curl * | sh)",
+      "Bash(sudo *)"
+    ]
+  },
+  "env": {
+    "PLUGIN_ENV": "production",
+    "LOG_LEVEL": "info",
+    "AUDIT_LOG_PATH": "logs/audit.log"
+  },
+  "policy": {
+    "compliance": ["GDPR", "SOC2"],
+    "secretsDetection": true,
+    "requireApprovalForDeploy": true,
+    "allowedWritePaths": [
+      "src/**",
+      "tests/**",
+      "docs/**",
+      "scripts/**"
+    ],
+    "deniedWritePaths": [
+      ".env",
+      "*.pem",
+      "*.key",
+      "secrets/**"
+    ]
+  },
+  "outputStyle": "output-styles/terse.md",
+  "hooks": {
+    "enabled": true,
+    "configs": [
+      "hooks/hooks.json",
+      "hooks/security-hooks.json"
+    ]
+  }
+}

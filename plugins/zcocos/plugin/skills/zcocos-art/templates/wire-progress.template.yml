@@ -1,0 +1,20 @@
+# wire-progress.yml — per-feature art tracker (zcocos-art)
+# Tạo/đọc bởi: zcocos-art steps. Mỗi scene 1 entry. Re-run skip scene đã done.
+feature: {feature}
+scenes:
+  {scene_name}:
+    surface_id: "{SURFACE}"          # từ ui.yaml surfaces[].id
+    cocos_json: "features/.../node_x.json"   # traced ở step 03; null cho sprite-only
+    cocos_src:  "src/.../X.js"               # dir = dirname(ui.yaml surface.cite)
+    tscn_path:  "client/assets/.../node_x.tscn"   # ported asset mirror path
+    tscn:       missing              # missing | existing | converted | mismatched
+    kind:       composite            # composite | sprite-only | facade | variant
+    deps: []                         # leaves wire trước (topo từ step 02)
+    ported_res:                      # từ step 04 manifest (port_res_for_json.py)
+      count: 0
+      files: []                      # assets/... đã port (images + fonts + plists)
+      missing: []                    # res ref trong JSON không port được (gap report)
+    wire: pending                    # done CHỈ khi wire-blocking checklist pass
+    showcase: pending                # done CHỈ khi .showcase.gd + ShowcaseOverlay verified
+    verify: pending                  # done CHỈ user set sau khi run editor — agent KHÔNG set
+    notes: ""

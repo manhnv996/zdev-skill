@@ -1,0 +1,23 @@
+# wiring.yaml — translate gdd wiring.yaml -> Godot signal/method names; gdd_ref = gdd connection id.
+# SEAM contract, 2 CHIỀU. required connection: id, cite + (emitter+handler) HOẶC (source+target).
+#   chiều PHÁT: emitter (signal) → handler (module method).
+#   chiều NHẬN: source (event) → target (reaction id của surface).
+#   deferred[]: seam tới feature chưa port — id trỏ signal/reaction, + cite.
+# Verifier ép: mọi reactions[].emit → connection emitter HOẶC deferred; mọi reactions[].trigger listen:/async:
+#   → connection target HOẶC deferred.
+connections:
+  - id: "WIRE.{{name}}"
+    gdd_ref: "WIRE.{{name}}"
+    emitter: "{{SURFACE}}.SIG.{{name}}"
+    handler: "{{MODULE}}.{{method}}"
+    cite: "{{file:line}}"
+  - id: "WIRE.{{name}}"
+    gdd_ref: "WIRE.{{name}}"
+    source: "{{MODULE}}.SIG.{{event}}"
+    target: "{{SURFACE}}.R.{{name}}"
+    cite: "{{file:line}}"
+deferred:
+  - id: "{{SURFACE}}.SIG.{{name}}"
+    gdd_ref: "WIRE.{{name}}"
+    desc: "{{target feature chưa port}}"
+    cite: "{{file:line}}"

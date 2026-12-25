@@ -1,0 +1,50 @@
+# flows.yaml — logic flows. 1 unit: procedures[] = named algorithm
+#   (trigger handler / preparation / response handler / retry-timeout / persistence).
+#
+# 1 handler = 1 cmd (số ít): `cmd` = cmd nó GỬI (trigger_handler) hoặc cmd nó NHẬN response (response_handler).
+# Procedure dùng ĐÚNG 1 trong 2:
+#   steps[]    → flow LINEAR (không rẽ nhánh).
+#   branches[] → flow CÓ NHÁNH: mỗi outcome 1 branch {case, condition?, steps[], cite}. Mỗi branch tự chứa đủ
+#                bước (kể cả phần chung như decode/đọc code/tắt overlay — KHÔNG có section chung).
+#   → response_handler hầu như luôn branches[] (server trả nhiều case: SUCCESS + mọi error/edge).
+#   → trigger_handler thường steps[]; dùng branches[] nếu có validation client-side rẽ nhánh trước khi gửi.
+# reads[]/writes[] = entity id trong entities.yaml (vd ENT.UProfileModel hoặc ENT.UProfileModel.gold).
+# cross_feature[] = cmd/call fan-out sang feature KHÁC (range ngoài). CẤM gói vào prose. (cmd cùng feature có handler riêng.)
+
+procedures:
+  # ── trigger_handler (send-side), thường LINEAR ──
+  - id: "CLIENT.Send{{Action}}"
+    owner: "{{Module}}"
+    kind: "trigger_handler"
+    cmd: "CMD.{{n}}.{{NAME}}"            # cmd nó GỬI
+    trigger: "{{cái khởi động: signal từ UI emit / lifecycle / timer}}"
+    note: "{{1-2 câu: handler này làm gì, business intent — vd 'validate input + build payload + gửi CMD login khi user tap signin'}}"
+    steps:
+      - { desc: "{{validate / build payload}}", reads: ["{{ENT.x}}"], cite: "{{file:line}}" }
+      - { desc: "{{show overlay chờ}}", cite: "{{file:line}}" }
+      - { desc: "{{build + gửi cmd}}", cite: "{{file:line}}" }
+    cite: "{{file:line}}"
+
+  # ── response_handler (recv-side), CÓ NHÁNH ──
+  - id: "CLIENT.Handle{{Name}}Resp"
+    owner: "{{Module}}"
+    kind: "response_handler"
+    cmd: "CMD.{{n}}.{{NAME}}"            # cmd nó NHẬN response
+    trigger: "{{NAME}} response received (ghi multi-packet nếu có)"
+    note: "{{1-2 câu: response handler này xử lý gì, outcome chính — vd 'phân nhánh theo errorCode, SUCCESS → cập nhật session + chuyển scene lobby; ERROR → popup'}}"
+    branches:
+      - case: "SUCCESS"
+        condition: "{{khi nào}}"
+        steps:
+          - { desc: "{{decode + đọc code + tắt overlay}}", cite: "{{file:line}}" }
+          - { desc: "{{cập nhật + đổi UI / đi tiếp}}", writes: ["{{ENT.x}}"], cite: "{{file:line}}" }
+        cite: "{{file:line}}"
+      - case: "{{ERROR_CODE}}"
+        condition: "{{khi nào}}"
+        steps:
+          - { desc: "{{decode + đọc code + tắt overlay}}", cite: "{{file:line}}" }
+          - { desc: "{{popup / báo lỗi}}", cite: "{{file:line}}" }
+        cite: "{{file:line}}"
+    cross_feature:
+      - { call: "{{otherFeatureRequest}}", target: "{{TARGET_FEATURE}}", trigger: "{{case}}", cite: "{{file:line}}" }
+    cite: "{{file:line}}"

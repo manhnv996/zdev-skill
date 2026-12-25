@@ -1,0 +1,74 @@
+feature: "shop"
+
+client_to_server:
+  - cmd: "shop_load_items"
+    payload:
+      - name: category
+        type: String
+        description: "Danh mục cần tải: weapons | armor | potions"
+      - name: page
+        type: int
+        description: "Số trang, bắt đầu từ 1"
+    when: "Khi panel mở hoặc người dùng chuyển tab category"
+
+  - cmd: "shop_purchase"
+    payload:
+      - name: item_id
+        type: String
+        description: "ID item cần mua"
+      - name: quantity
+        type: int
+        description: "Số lượng, luôn = 1 ở client hiện tại"
+    when: "Người dùng xác nhận mua trong dialog CONFIRMING"
+
+  - cmd: "shop_cancel_purchase"
+    payload: []
+    when: "Người dùng nhấn 'Không' trong confirm dialog hoặc đóng panel khi PURCHASING"
+
+server_to_client:
+  - event: "shop_items_loaded"
+    payload:
+      - name: items
+        type: Array
+        description: "Mảng ShopItem dictionaries [{id, name, description, price, category, icon_path, owned}]"
+      - name: total_pages
+        type: int
+        description: "Tổng số trang trong category này"
+      - name: current_gold
+        type: int
+        description: "Gold hiện tại của người chơi để cập nhật LblGold"
+    when: "Server trả về danh sách item sau shop_load_items"
+
+  - event: "shop_purchase_success"
+    payload:
+      - name: item_id
+        type: String
+        description: "ID item đã mua thành công"
+      - name: new_gold
+        type: int
+        description: "Số gold còn lại sau khi trừ tiền"
+      - name: item_data
+        type: Dictionary
+        description: "Đầy đủ thông tin item để cập nhật inventory local"
+    when: "Server xác nhận giao dịch thành công"
+
+  - event: "shop_purchase_failed"
+    payload:
+      - name: error_code
+        type: String
+        description: "Mã lỗi từ bảng error_codes bên dưới"
+    when: "Server từ chối giao dịch"
+
+error_codes:
+  - code: "ERR_NOT_ENOUGH_GOLD"
+    meaning: "Người chơi không đủ gold để mua item này"
+    client_action: "Hiện toast 'Không đủ vàng!', disable BtnBuy, về IDLE"
+  - code: "ERR_ITEM_NOT_FOUND"
+    meaning: "Item ID không tồn tại trên server"
+    client_action: "Hiện toast 'Vật phẩm không tồn tại', tải lại danh sách"
+  - code: "ERR_ALREADY_OWNED"
+    meaning: "Người chơi đã sở hữu item này rồi"
+    client_action: "Đánh dấu item là owned, disable BtnBuy, hiện 'Đã sở hữu'"
+  - code: "ERR_SERVER_DOWN"
+    meaning: "Server không phản hồi hoặc bảo trì"
+    client_action: "Chuyển sang ERROR state, hiện ErrorPanel với nút Thử lại"

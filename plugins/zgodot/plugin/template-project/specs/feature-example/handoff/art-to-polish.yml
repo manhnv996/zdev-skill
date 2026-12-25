@@ -1,0 +1,21 @@
+feature: "feature-example"
+
+art:
+  scene:     client/modules/{feature}/{feature}_main.tscn
+  showcase:  client/preview/{feature}/Showcase{Feature}.tscn
+  assets:    client/assets/{feature}/
+  suggest:   specs/{feature}/art/art-suggest.md
+  plan:      specs/{feature}/art/plan.md
+
+rules:
+  polish:    docs/rules/polish-conventions.md
+
+rubrics:
+  polish:    docs/rubrics/polish-rubric.md
+
+output:
+  spec:      specs/{feature}/polish/spec.md
+  e2e:       specs/{feature}/polish/e2e.md
+  test:      specs/{feature}/polish/test.md
+  review:    specs/{feature}/polish/review.md
+  grader:    specs/{feature}/polish/grader.md

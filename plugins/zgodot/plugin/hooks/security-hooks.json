@@ -1,0 +1,38 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/security-scan.sh --strict \"$CLAUDE_TOOL_INPUT\"",
+            "description": "Block commands matching high-risk patterns: rm -rf, curl | sh, sudo, etc."
+          }
+        ]
+      },
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/security-scan.sh --check-url \"$CLAUDE_URL\"",
+            "description": "Validate fetch URLs against allowlist before making requests"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/security-scan.sh --check-secrets \"$CLAUDE_FILE_PATH\"",
+            "description": "Detect secrets in files after reading (warn if credentials found)"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# handoff/design-to-code.yml — template
+# File này do `zgodot-design-gen` tạo ra tại specs/{feature}/handoff/design-to-code.yml
+# Đọc bởi: zgodot:code (spec, plan, impl, test, review, grader)
+#
+# Dùng template nào:
+#   Flat (feature nhỏ)  → xem handoff-design-to-code.flat.yml
+#   Split (feature lớn) → xem handoff-design-to-code.split.yml

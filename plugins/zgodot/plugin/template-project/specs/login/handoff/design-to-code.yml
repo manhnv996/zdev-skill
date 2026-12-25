@@ -1,0 +1,24 @@
+feature: "login"
+
+design:
+  nodes:     specs/login/design/nodes.md
+  flow:      specs/login/design/flow.md
+  data:      specs/login/design/data.yaml
+  protocol:  specs/login/design/protocol.yaml
+  scenarios: specs/login/design/scenarios.yaml
+  review:    specs/login/design/review.md
+
+rules:
+  code:      docs/rules/code-conventions.md
+
+rubrics:
+  code:      docs/rubrics/code-rubric.md
+
+output:
+  spec:      specs/login/code/spec.md
+  plan:      specs/login/code/plan.md
+  testcases: specs/login/code/testcases.md
+  review:    specs/login/code/review.md
+  grader:    specs/login/code/grader.md
+  impl:      client/modules/login/
+  tests:     client/tests/login/

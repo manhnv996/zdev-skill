@@ -1,0 +1,113 @@
+# Template — spine mount helper (zcocos-effect step 05 Bước 4b).
+#
+# Before editing this file READ `specs/ARCHITECTURE.md` § Spine animation pattern. The
+# bullets there are the source of truth for every placeholder below:
+#   - <WrapperClass>          → bullet "Wrapper class"            (class name + path)
+#   - <wrapper_ctor>          → bullet "Constructor + skeleton build"
+#   - <wrapper_play>          → bullet "Playback API"
+#   - <wrapper_set_skin_loc>  → bullet "Skin / localize API" (register call)
+#   - <wrapper_update_skin>   → bullet "Skin / localize API" (apply call)
+#   - <locale_signal>         → bullet "Skin / localize API" (re-apply signal:connect site)
+#   - <wrapper_is_built>      → bullet "Headless / runtime-absent short-circuit"
+#   - <skeleton_node_name>    → bullet "Constructor + skeleton build" (e.g. "SpineFx")
+#   - <hit_overlay_name>      → bullet "Touch handling" (e.g. "SpineHit")
+#
+# Copy into the scene controller .gd and adapt: fill _SPINES from the scene's REAL spine
+# hits (host node ↔ converted spine key). Delete the placeholder rows. Drop the
+# `art` / `touch` / `skins` fields a given spine doesn't need.
+#
+# _SPINES: key = host node name in the ported .tscn; value =
+#   { key:   <spine_key under client/assets/spine/>,
+#     anim:  <animation name from the Cocos play() call>,
+#     loop:  <true|false per the Cocos play() loop arg>,
+#     art:   <static placeholder child to HIDE> (Cocos often hides the art when it swaps in
+#            a spine). "" if none. Hiding ONLY — do NOT move the spine to the placeholder's rect.
+#     offset: spine position WITHIN its host = Cocos skeleton position call (Y-flipped).
+#            Vector2.ZERO when host's .tscn pos is already correct. Do NOT use the placeholder
+#            rect center.
+#     touch: <handler key> if the source makes this spine interactive. "" if not.
+#     skins: { <locale_code>: <skin_name>, ... } — Cocos setSkinLocalize map (per Pattern 18
+#            #5). EMPTY ONLY if the source doesn't call setSkinLocalize for this spine.
+#            Locale code = whatever § Spine animation pattern bullet "Skin / localize API"
+#            documents for this project. }
+# If Cocos repositions the HOST CONTAINER itself at runtime, port that as a separate layout
+# move — it is NOT a spine offset.
+const _SPINES := {
+	"<host_node>": {"key": "<spine_key>", "anim": "<anim>", "loop": <true|false>, "art": "<placeholder_or_empty>", "offset": Vector2.ZERO, "touch": "<handler_or_empty>", "skins": {}},
+	# ... one row per spine
+}
+
+# Live wrappers, keyed by host node name, so the locale-change handler can iterate them.
+var _spines: Dictionary = {}
+
+
+## Mount each spine skeleton onto its host node and play. Safe no-op if the spine runtime
+## or the converted asset is absent (wrapper handles that). Idempotent (skips a host that
+## already has the skeleton node).
+func _mount_spines() -> void:
+	for node_name in _SPINES:
+		var info: Dictionary = _SPINES[node_name]
+		var host := _find(node_name)
+		if host == null or host.has_node(<WrapperClass>.SKELETON_NODE_NAME):
+			continue
+		# Construct via wrapper — see § Spine animation pattern bullet "Constructor + skeleton build".
+		var spine: <WrapperClass> = <WrapperClass>.new(info["key"])
+		if not spine.<wrapper_is_built>():
+			continue
+		# Skin + localize: register every locale-skin from source (Pattern 18 #5), apply for
+		# current locale BEFORE play() so the active skin is set when the track starts.
+		var skins: Dictionary = info.get("skins", {})
+		for locale_code in skins:
+			spine.<wrapper_set_skin_loc>(locale_code, String(skins[locale_code]))
+		if not skins.is_empty():
+			spine.<wrapper_update_skin>()
+		# Hide the static art placeholder (Cocos hides the art when swapping in the spine).
+		var art := host.get_node_or_null(String(info.get("art", ""))) as Control
+		if art != null:
+			art.visible = false
+		# Mount + position. Wrapper exposes the skeleton node via get_skeleton() per § Spine
+		# animation pattern bullet "Constructor + skeleton build".
+		var skel: Node = spine.get_skeleton()
+		skel.position = info.get("offset", Vector2.ZERO)
+		host.add_child(skel)
+		# [effect] cite: <Cocos play() site>
+		spine.<wrapper_play>(info["anim"], info["loop"])
+		_spines[node_name] = spine
+		# Touch overlay — see § Spine animation pattern bullet "Touch handling" for the
+		# canonical pattern. Spines that don't take taps in the source skip this block.
+		var handler: Callable = _spine_touch_handler(String(info.get("touch", "")))
+		if art != null and handler.is_valid() and not host.has_node("<hit_overlay_name>"):
+			var hit := Button.new()
+			hit.name = "<hit_overlay_name>"
+			hit.flat = true
+			hit.focus_mode = Control.FOCUS_NONE
+			hit.mouse_filter = Control.MOUSE_FILTER_STOP
+			hit.position = art.position
+			hit.size = art.size
+			host.add_child(hit)
+			hit.pressed.connect(handler)
+
+	# Re-apply localized skins on language change — mirrors Cocos `localize()` overrides.
+	# Connect site documented in § Spine animation pattern bullet "Skin / localize API".
+	if not <locale_signal>.is_connected(_on_spine_locale_changed):
+		<locale_signal>.connect(_on_spine_locale_changed)
+
+
+func _on_spine_locale_changed(_locale: String) -> void:
+	for key in _spines:
+		var spine: <WrapperClass> = _spines[key]
+		if spine != null:
+			spine.<wrapper_update_skin>()
+
+
+## Map a spine touch key → handler (from the source's tap routing for this spine). Targets
+## whose feature isn't ported yet → guarded TODO so the tap is wired but harmless.
+func _spine_touch_handler(key: String) -> Callable:
+	match key:
+		# "<handler_key>": return func() -> void: <emit signal / call action>
+		_:
+			return Callable()
+
+# Call from _ready (or the scene's enter transition point), suppressed under mock_mode:
+#     if not SceneService.mock_mode:
+#         _mount_spines()

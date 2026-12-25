@@ -1,0 +1,11 @@
+bridges:
+  - id: BR.PluginA
+    note: social sign-in bridge — invoked when user taps sign-in button
+    platform: both
+    lifecycle: invoked on sign-in tap; callback async single-shot
+    available: stub
+    signals:
+      - { name: signed_in, payload: "token: String", cite: "client.js:15" }
+    invoke:
+      - { name: sign_in, args: "", returns_via: callback, cite: "client.js:16" }
+    cite: "client.js:14"

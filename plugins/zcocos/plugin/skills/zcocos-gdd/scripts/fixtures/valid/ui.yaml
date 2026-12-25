@@ -1,0 +1,15 @@
+surfaces:
+  - id: SURFACEA
+    kind: scene
+    controller: CtrlA
+    note: "Sample feature surface — shown when feature opens, reacts to list push."
+    cite: "client.js:20"
+    elements:
+      - { name: tfInput, role: input, note: "validated", cite: "client.js:24" }
+    states:
+      - { id: SURFACEA.ERROR, desc: "request failed view", shows: [tfInput], cite: "client.js:21" }
+    reactions:
+      - { id: SURFACEA.R.act, trigger: "tap:btnAct", emit: SURFACEA.SIG.act_requested, cite: "client.js:23" }
+      - { id: SURFACEA.R.to_error, trigger: "listen:errorResolved", to_state: SURFACEA.ERROR, cite: "client.js:22" }
+      - { id: SURFACEA.R.play, trigger: "tap:btnPlay", navigate: "push:UI.Other", sfx: "deal sound", cite: "client.js:25" }
+      - { id: SURFACEA.R.on_list, trigger: "recv:CMD.12.LIST", case: OK, to_state: SURFACEA.ERROR, cite: "client.js:25" }

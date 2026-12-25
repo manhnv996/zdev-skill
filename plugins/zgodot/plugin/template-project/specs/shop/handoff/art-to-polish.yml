@@ -1,0 +1,21 @@
+feature: "shop"
+
+art:
+  scene:     client/modules/shop/shop_panel.tscn
+  showcase:  client/preview/shop/ShowcaseShop.tscn
+  assets:    client/assets/shop/
+  suggest:   specs/shop/art/art-suggest.md
+  plan:      specs/shop/art/plan.md
+
+rules:
+  polish:    docs/rules/polish-conventions.md
+
+rubrics:
+  polish:    docs/rubrics/polish-rubric.md
+
+output:
+  spec:      specs/shop/polish/spec.md
+  e2e:       specs/shop/polish/e2e.md
+  test:      specs/shop/polish/test.md
+  review:    specs/shop/polish/review.md
+  grader:    specs/shop/polish/grader.md

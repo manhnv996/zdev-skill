@@ -1,0 +1,9 @@
+{
+  "name": "zcocos",
+  "version": "0.4.3",
+  "description": "Cocos2d-x → Godot port workflow plugin: GDD → design → code → art",
+  "author": {
+    "name": "ZPS"
+  },
+  "license": "MIT"
+}

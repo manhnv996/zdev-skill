@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["bridges"],
+  "properties": {
+    "bridges": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "gdd_ref", "note", "available", "signals", "cite"],
+        "properties": {
+          "id": {"type": "string"},
+          "gdd_ref": {"type": "string"},
+          "native_module": {"type": "string"},
+          "note": {"type": "string", "minLength": 1},
+          "platform": {"enum": ["android", "ios", "both", "web"]},
+          "lifecycle": {"type": "string"},
+          "path": {"type": "string"},
+          "extends": {"type": "string"},
+          "available": {"enum": ["stub", "ready", "tbd"]},
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["name", "gdd_ref", "cite"],
+              "properties": {
+                "name": {"type": "string"},
+                "gdd_ref": {"type": "string"},
+                "payload": {"type": "string"},
+                "cite": {"type": "string"}
+              }
+            }
+          },
+          "invoke": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["name", "cite"],
+              "properties": {
+                "name": {"type": "string"},
+                "args": {"type": "string"},
+                "returns_via": {"enum": ["callback", "sync"]},
+                "cite": {"type": "string"}
+              }
+            }
+          },
+          "cite": {"type": "string"}
+        }
+      }
+    },
+    "dropped": {"$ref": "#/$defs/dropped"}
+  },
+  "$defs": {
+    "dropped": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["gdd_ref", "reason", "cite"],
+        "properties": {"gdd_ref": {"type": "string"}, "reason": {"type": "string"}, "cite": {"type": "string"}}
+      }
+    }
+  }
+}

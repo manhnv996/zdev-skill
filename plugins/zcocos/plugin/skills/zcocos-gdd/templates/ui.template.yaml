@@ -1,0 +1,39 @@
+# ui.yaml — UI surface. required surface: id, kind, controller, cite. Optional: extends.
+#   extends: source-side base class if controller inherits from another in-project class
+#     (vd cocos `cc.Class.extend(SceneBase)` → extends: "SceneBase"). Record để design phase port
+#     hierarchy đúng (controller .gd `extends <Base>` thay vì luôn extends Control/Node).
+#     Bỏ qua nếu controller chỉ extend framework base (cc.Node/cc.Layer) — design tự map sang Godot.
+#   elements: widget/thứ porter dựng lại; mỗi {name, role, note?, cite}; role ∈ button/input/label/list/toggle/image/container/progress
+#   states:   hình thái hiển thị (visible/error/empty/variant); mỗi {id, desc, shows[], cite}. KHÔNG có owner.
+#   reactions: MỌI event client-side surface phản ứng; mỗi {id, trigger, case?, <≥1 effect>, cite}
+#     trigger prefix: tap:/input:/lifecycle:/timer:/clock:/listen:/anim_done:/async:/recv:
+#       recv:CMD.X = UI update do NHẬN response của CMD.X (server-driven). BẮT BUỘC kèm `case` = tên outcome
+#         (khớp 1 branch trong response_handler của CMD.X ở flows.yaml). Mỗi outcome 1 reaction. Verify: CMD.X
+#         phải wiring S2C/BOTH + case khớp flows branch. Dùng cho cả source signal lẫn source gọi-thẳng-UI.
+#       listen:/async: = event client KHÔNG từ CMD (local / bridge callback).
+#     effect (≥1 bắt buộc): emit: SIG | to_state: STATE | local: "desc" | animate: "desc" | sfx: "desc" | navigate: "push:<scene>|replace:<scene>|pop"
+surfaces:
+  - id: "{{SURFACE}}"
+    kind: "{{scene|popup|component|overlay}}"
+    controller: "{{Module}}"
+    extends: "{{ParentClassNameInSource}}"   # optional — only if controller extends an in-project class (not framework base)
+    scene_path: "{{modules/x/y.tscn}}"   # optional
+    note: "{{1-2 câu: surface dùng để làm gì, khi nào hiển thị, role trong flow — vd 'login screen, hiện ở app boot khi chưa có session, nhận user tap signin'}}"
+    cite: "{{file:line}}"
+    elements:                            # widget/thứ trong surface cần porter dựng lại
+      - { name: "{{widget}}", role: "{{button|input|label|list|toggle|image|container|progress}}", note: "{{validation/i18n...}}", cite: "{{file:line}}" }
+    states:                              # hình thái hiển thị (showcase 1 test/state)
+      - { id: "{{SURFACE}}.{{STATE}}", desc: "{{mô tả}}", shows: ["{{element}}"], cite: "{{file:line}}" }
+    reactions:                           # mọi event client-side surface phản ứng
+      # trigger tiền-tố: tap:/input:/lifecycle:/timer:/clock:/listen:/anim_done:/async:
+      # effect (≥1): emit: SIG | to_state: STATE | local: "desc" | animate: "desc" | sfx: "desc" | navigate: "push:<scene>|replace:<scene>|pop"
+      - { id: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", emit: "{{SURFACE}}.SIG.{{name}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", to_state: "{{SURFACE}}.{{STATE}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", trigger: "listen:{{event}}", to_state: "{{SURFACE}}.{{STATE}}", animate: "{{desc}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", trigger: "listen:{{event}}", to_state: "{{SURFACE}}.{{STATE}}", sfx: "{{sound desc}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", navigate: "push:{{TargetSurface}}", sfx: "{{sound desc}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", navigate: "pop", cite: "{{file:line}}" }
+      # server-driven: 1 reaction / outcome của response, neo về CMD + case (khớp branch flows)
+      - { id: "{{SURFACE}}.R.{{name}}", trigger: "recv:CMD.{{n}}.{{NAME}}", case: "SUCCESS", navigate: "push:{{TargetSurface}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", trigger: "recv:CMD.{{n}}.{{NAME}}", case: "{{ERROR_CODE}}", to_state: "{{SURFACE}}.{{STATE}}", cite: "{{file:line}}" }
+dropped: []

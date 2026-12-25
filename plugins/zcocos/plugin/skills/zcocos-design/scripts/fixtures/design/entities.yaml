@@ -1,0 +1,9 @@
+entities:
+  - id: ENT.Thing
+    gdd_ref: ENT.Thing
+    kind: runtime
+    extends: RefCounted
+    path: "modules/demo/thing.gd"
+    fields:
+      - { name: amount, type: int, gd_type: int, default: "0", cite: "client.js:15" }
+    cite: "client.js:14"

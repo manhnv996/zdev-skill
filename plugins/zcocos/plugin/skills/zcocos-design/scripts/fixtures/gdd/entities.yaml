@@ -1,0 +1,6 @@
+entities:
+  - id: ENT.Thing
+    kind: runtime
+    fields:
+      - { name: amount, type: int, cite: "client.js:15" }
+    cite: "client.js:14"

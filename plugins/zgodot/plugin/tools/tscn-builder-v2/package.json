@@ -1,0 +1,13 @@
+{
+  "name": "tscn-builder-v2",
+  "version": "1.0.0",
+  "description": "Build Godot 4.x .tscn from JSONL + PNGs",
+  "main": "build.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

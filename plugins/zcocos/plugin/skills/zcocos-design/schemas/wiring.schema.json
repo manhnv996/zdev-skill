@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["connections"],
+  "properties": {
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "gdd_ref", "cite"],
+        "properties": {
+          "id": {"type": "string"},
+          "gdd_ref": {"type": "string"},
+          "emitter": {"type": "string"},
+          "handler": {"type": "string"},
+          "source": {"type": "string"},
+          "target": {"type": "string"},
+          "cite": {"type": "string"}
+        }
+      }
+    },
+    "deferred": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "gdd_ref", "cite"],
+        "properties": {
+          "id": {"type": "string"},
+          "gdd_ref": {"type": "string"},
+          "desc": {"type": "string"},
+          "cite": {"type": "string"}
+        }
+      }
+    }
+  }
+}

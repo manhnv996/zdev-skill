@@ -1,0 +1,117 @@
+feature: "shop"
+
+classes:
+  - name: ShopItem
+    extends: Resource
+    fields:
+      - name: id
+        type: String
+        default: ""
+        description: "Unique identifier của item, ví dụ: sword_01"
+      - name: name
+        type: String
+        default: ""
+        description: "Tên hiển thị của item, ví dụ: Kiếm Sắt"
+      - name: description
+        type: String
+        default: ""
+        description: "Mô tả ngắn về công dụng của item"
+      - name: price
+        type: int
+        default: 0
+        description: "Giá tính bằng gold, phải > 0"
+      - name: category
+        type: String
+        default: "weapons"
+        description: "Danh mục: weapons | armor | potions"
+      - name: icon_path
+        type: String
+        default: ""
+        description: "Đường dẫn tới icon texture, ví dụ: res://client/assets/shop/icons/sword_01.png"
+      - name: owned
+        type: bool
+        default: false
+        description: "true nếu người chơi đã sở hữu item này"
+
+  - name: PurchaseRequest
+    extends: RefCounted
+    fields:
+      - name: item_id
+        type: String
+        default: ""
+        description: "ID của item cần mua"
+      - name: quantity
+        type: int
+        default: 1
+        description: "Số lượng mua, hiện tại luôn = 1"
+      - name: user_id
+        type: String
+        default: ""
+        description: "ID người dùng để server xác thực"
+
+  - name: PurchaseResult
+    extends: RefCounted
+    fields:
+      - name: success
+        type: bool
+        default: false
+        description: "true nếu server xử lý thành công"
+      - name: new_gold
+        type: int
+        default: 0
+        description: "Số gold còn lại sau giao dịch"
+      - name: item_id
+        type: String
+        default: ""
+        description: "ID item đã mua thành công"
+
+api:
+  - func: initialize
+    params:
+      - name: config
+        type: Dictionary
+        description: "Cấu hình ban đầu: {user_id: String, default_category: String}"
+    return: void
+    description: "Setup user_id và category mặc định trước khi show"
+
+  - func: show_panel
+    params: []
+    return: void
+    description: "Hiện panel, tự động load items theo category hiện tại"
+
+  - func: hide_panel
+    params: []
+    return: void
+    description: "Ẩn panel, emit panel_closed"
+
+  - func: set_category
+    params:
+      - name: category
+        type: String
+        description: "Tên category: weapons | armor | potions"
+    return: void
+    description: "Chuyển sang category khác, tải lại danh sách"
+
+  - func: select_item
+    params:
+      - name: item_id
+        type: String
+        description: "ID của item cần chọn"
+    return: void
+    description: "Chọn item theo ID, cập nhật Footer"
+
+dependencies:
+  - path: "res://modules/wallet/wallet.gd"
+    reason: "Đọc số gold hiện tại của người chơi để validate trước khi mua"
+  - path: "res://modules/inventory/inventory.gd"
+    reason: "Kiểm tra item đã owned chưa để disable BtnBuy hoặc hiện badge"
+
+constraints:
+  - max_items_per_page: 12
+    description: "Tối đa 12 item mỗi trang, phân trang nếu category có nhiều hơn"
+  - price_min: 1
+    description: "Giá phải > 0, item miễn phí không hiển thị trong shop"
+  - quantity_fixed: 1
+    description: "Mỗi lần mua chỉ được mua 1 item (quantity = 1)"
+  - category_whitelist: ["weapons", "armor", "potions"]
+    description: "Chỉ chấp nhận 3 category này, category khác bị bỏ qua"

@@ -1,0 +1,31 @@
+feature: "{feature}"
+
+happy_path:
+  - id: S-01
+    scenario: "Mở panel với data có sẵn"
+    expected: "Items hiện đầy đủ, state IDLE"
+  - id: S-02
+    scenario: "Chọn item"
+    expected: "Panel phản hồi, signal item_selected emit"
+  - id: S-03
+    scenario: "Đóng panel"
+    expected: "Panel biến mất, không crash"
+
+edge_cases:
+  - id: S-10
+    scenario: "Mở panel khi không có data"
+    expected: "Hiện empty state, không blank"
+  - id: S-11
+    scenario: "Mở → đóng liên tục nhanh"
+    expected: "Không glitch, không memory leak"
+  - id: S-12
+    scenario: "Thêm edge case từ docs"
+    expected: "Mô tả behavior"
+
+error_cases:
+  - id: S-20
+    scenario: "Load data thất bại"
+    expected: "Hiện error state, có nút retry"
+  - id: S-21
+    scenario: "Server timeout"
+    expected: "Hiện error sau N giây, có retry"

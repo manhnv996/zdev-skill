@@ -1,0 +1,4 @@
+# Token / credential files: only on each machine, never committed (see secrets/README.md)
+/secrets/*
+!/secrets/README.md
+!/secrets/*.example

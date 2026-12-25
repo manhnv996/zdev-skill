@@ -1,0 +1,33 @@
+# protocol.yaml — CMDs 1:1 from gdd protocol.yaml. BYTE-EXACT: field/group order + type preserved from gdd.
+# Every command: id, gdd_ref (= CMD.* id), cmd_id, wiring, note, + fields (or fields_c2s+fields_s2c for BOTH). (cite nằm trong từng field — KHÔNG có cite ngoài.)
+# wiring = copy verbatim from gdd: C2S | S2C | BOTH. (gdd CMD `wiring: DEAD` → KHÔNG vào commands[], đưa xuống `dropped[]`.)
+# note  = copy verbatim from gdd (bắt buộc, KHÔNG để trống) — cmd làm gì + ý nghĩa.
+# TYPE = primitive-only: int|long|short|byte|float|double|string|bool (copy verbatim from gdd; never change wire type).
+#   gd_type = the Godot StreamPeer mapping (ENGINE.md § Type mapping); float=put_float(4B), double=put_double(8B).
+# A field item = LEAF or GROUP (mirror gdd structure exactly — verifier compares the recursive tree):
+#   LEAF:  { name, type, gd_type?, note?, cite }
+#   GROUP: { group, repeat?, when?, note?, fields:[...] }  — nests leaf/group; for loops & conditional packets.
+# `note` field-level = encoding/provenance only (copied from gdd) — never put structure in note.
+commands:
+  - id: "CMD.{{n}}.{{NAME}}"
+    gdd_ref: "CMD.{{n}}.{{NAME}}"
+    cmd_id: 0
+    wiring: "C2S"               # C2S|S2C|BOTH (verbatim from gdd)
+    controller: 1               # required khi wiring C2S|BOTH (byte-exact from gdd)
+    note: "{{copy verbatim từ gdd: cmd làm gì + ý nghĩa}}"
+    fields:
+      - { name: "{{field}}", type: "string", gd_type: "{{GodotType}}", cite: "{{file:line}}" }
+      # single loop: count leaf + group repeat
+      - { name: "{{list}}_count", type: "int", gd_type: "int", cite: "{{file:line}}" }
+      - group: "{{list}}"
+        repeat: "{{list}}_count"
+        cite: "{{file:line}}"
+        fields:
+          - { name: "{{field}}", type: "int", gd_type: "int", cite: "{{file:line}}" }
+      # conditional block: only present when condition holds
+      - group: "{{block}}"
+        when: "{{condition expr}}"
+        fields:
+          - { name: "{{field}}", type: "long", gd_type: "int", cite: "{{file:line}}" }
+dropped:
+  - { gdd_ref: "CMD.{{n}}.{{NAME}}", reason: "DEAD (gdd wiring: DEAD)", cite: "{{file:line}}" }

@@ -1,0 +1,31 @@
+{
+  "name": "zdev-plugins",
+  "owner": {
+    "name": "Bida client team"
+  },
+  "metadata": {
+    "description": "Plugin tự viết (bản gốc nằm trong repo zdev-skill): chạy simulator Cocos / Godot, hỏi số liệu Bida, deploy lên Dokploy"
+  },
+  "plugins": [
+    {
+      "name": "cocos-sim",
+      "source": "./cocos-sim/plugin",
+      "description": "Chạy và điều khiển game cocos2d-x JS trong simulator Windows: chụp ảnh, tap, chạy JS trong game, cây scene, log"
+    },
+    {
+      "name": "godot-sim",
+      "source": "./godot-sim/plugin",
+      "description": "Chạy và điều khiển cửa sổ game Godot 4: chụp ảnh, tap, chạy GDScript trong game, cây scene, log"
+    },
+    {
+      "name": "query-bida-data",
+      "source": "./query-bida-data/plugin",
+      "description": "Hỏi số liệu game Bida (DAU, doanh thu, retention…) qua MCP bida_metric"
+    },
+    {
+      "name": "zdeploy",
+      "source": "./zdeploy/plugin",
+      "description": "Deploy app lên nền tảng Dokploy của ZPS ZingPlay"
+    }
+  ]
+}

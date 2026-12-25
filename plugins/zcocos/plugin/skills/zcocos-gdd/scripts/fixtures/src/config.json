@@ -1,0 +1,8 @@
+{
+  "offer_a": {
+    "price": 100,
+    "items": [
+      { "id": "gold", "qty": 10 }
+    ]
+  }
+}

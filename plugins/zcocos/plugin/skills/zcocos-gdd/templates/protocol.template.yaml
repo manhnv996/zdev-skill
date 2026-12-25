@@ -1,0 +1,93 @@
+# protocol.yaml — CMD wire schema. THỨ TỰ fields = byte order (verifier so list, order-sensitive).
+# required mỗi command: id, cmd_id, wiring, note. (cite nằm TRONG từng field — KHÔNG có cite ngoài cùng.)
+#
+# note (BẮT BUỘC, mọi cmd, KHÔNG để trống) = 1-2 câu giải thích cmd LÀM GÌ + Ý NGHĨA nghiệp vụ.
+#   Mục đích: context cho downstream (port/AI) khỏi quá mỏng. KHÔNG chỉ lặp lại tên cmd.
+#   DEAD → note mang chứng cứ chết (xem dưới).
+#
+# wiring = NGUỒN SỰ THẬT DUY NHẤT về CMD sống/chết (enum VIẾT HOA, case-sensitive):
+#   C2S  = uplink sống   (client GỬI ∧ server NHẬN)  → cần controller + fields
+#   S2C  = downlink sống (server GỬI ∧ client NHẬN)  → fields, KHÔNG controller
+#   BOTH = cả 2 kênh sống (request→response)          → cần controller + fields_c2s + fields_s2c
+#   DEAD = 0 kênh sống (thiếu ≥1 đầu)                 → KHÔNG fields/controller, BẮT BUỘC note (kèm cite chứng cứ)
+#
+# 1 KÊNH chỉ "sống" khi ĐỦ 2 ĐẦU (mỗi đầu cite path:line trong field):
+#   C2S cần: client send-site + server handler   |  S2C cần: server response-writer + client receive-handler
+# Thiếu bất kỳ đầu nào → kênh đó KHÔNG liệt kê. 0 kênh sống → wiring: DEAD.
+# fields RỖNG (vd ping không tham số) vẫn là SỐNG → wiring: C2S, fields: []. KHÁC với DEAD.
+# KHÔNG suy wiring từ cmd_id, KHÔNG suy từ server-only (server đọc request ≠ client này gửi).
+#
+# TYPE = primitive-only (int|long|short|byte|float|double|string|bool). KHÔNG có object/list type.
+# Map wire→Godot StreamPeer: byte=put_8, short=put_16, int=put_32, long=put_64,
+#   float=put_float (4B), double=put_double (8B), string=put_utf8_string, bool=put_8.
+#   ⚠ putFloat/putDouble (4B vs 8B) KHÁC int/long — gán nhầm = lệch byte width = desync silent.
+# Một field item = LEAF (primitive) HOẶC GROUP (lặp/điều kiện, lồng được).
+#   LEAF:  { name, type (primitive), note?, cite }
+#   GROUP: { group, repeat?, when?, note?, fields:[...] } — fields lồng leaf/group tiếp.
+# Object/struct lồng KHÔNG lặp → inline thẳng các leaf vào fields[] cha theo đúng thứ tự.
+# List/array (1 vòng) → field count (size-prefix) đứng trước + 1 GROUP `repeat: <count_field>`.
+# Nested loop (list trong list) → group lồng group, mỗi tầng 1 count field + repeat.
+# Conditional block (put chỉ khi cond) → GROUP `when: <condition>`.
+# `note` (optional, field-level) = encoding đặc biệt / provenance (vd "via packLvPlayer"). KHÔNG nhét structure vào note.
+# THỨ TỰ field/group = byte order; verifier validate đệ quy (oneOf leaf|group).
+# CONTROLLER (controllerId) — REQUIRED cho CMD client GỬI (wiring C2S|BOTH).
+#   Là BitZero routing target, KHÔNG suy được từ cmd_id (số nhỏ KHÔNG tự động là "system").
+#   Sai controller = server im lặng drop packet (không response).
+#   Lấy từ Cocos send-packet (OutPacket subclass) ctor:
+#     - có `setControllerId(N)`                → controller: N
+#     - KHÔNG gọi setControllerId() (đa số game cmd, vd CmdSendLogin/CmdSendGetPlayerInfo)
+#                                              → controller: 1  (EXTENSION = framework default)
+#   Chỉ system packet gọi setControllerId(0): handshake, reconnect, logout, ping.
+commands:
+  # ── C2S: client bắn lên, server nhận ──
+  - id: "CMD.{{n}}.{{NAME}}"        # vd CMD.10.DO_THING
+    cmd_id: 0            # {{n}}
+    wiring: "C2S"
+    controller: 1           # {{int}} 0=SYSTEM (setControllerId(0)) | 1=EXTENSION (default, no setControllerId). cite OutPacket ctor trong field/note.
+    note: "{{cmd làm gì + ý nghĩa, vd 'client gửi X lên server khi ...'}}"
+    fields:
+      - { name: "{{field}}", type: "{{int|long|short|byte|float|double|string|bool}}", cite: "{{file:line}}" }
+      # Ví dụ single loop: count đứng trước + group repeat
+      - { name: "{{list}}_count", type: "int", cite: "{{file:line}}" }
+      - group: "{{list}}"
+        repeat: "{{list}}_count"
+        cite: "{{file:line}}"          # loop site
+        fields:
+          # Ví dụ nested loop: group lồng group
+          - { name: "items_count", type: "int", cite: "{{file:line}}" }
+          - group: "items"
+            repeat: "items_count"
+            fields:
+              - { name: "itemType", type: "int", cite: "{{file:line}}" }
+              - { name: "quantity", type: "long", cite: "{{file:line}}" }
+      # Ví dụ conditional block: chỉ put khi điều kiện đúng
+      - group: "{{block}}"
+        when: "{{condition expr}}"
+        cite: "{{file:line}}"          # gate site (if/break)
+        fields:
+          - { name: "{{field}}", type: "long", cite: "{{file:line}}" }
+
+  # ── BOTH: request → response (2 leg, cùng cmd_id) ──
+  - id: "CMD.{{n}}.{{NAME}}"
+    cmd_id: 0
+    wiring: "BOTH"
+    controller: 1
+    note: "{{request→response: client gửi ..., server trả ...; dùng cho ...}}"
+    fields_c2s:
+      - { name: "{{field}}", type: "{{type}}", cite: "{{file:line}}" }
+    fields_s2c:
+      - { name: "{{field}}", type: "{{type}}", cite: "{{file:line}}" }
+
+  # ── S2C: server push xuống, client nhận ──
+  - id: "CMD.{{n}}.{{NAME}}"
+    cmd_id: 0
+    wiring: "S2C"
+    note: "{{server push ... xuống client khi ...; client chỉ nhận}}"
+    fields:
+      - { name: "{{field}}", type: "{{type}}", cite: "{{file:line}}" }
+
+  # ── DEAD: 0 kênh sống — KHÔNG fields/controller, note BẮT BUỘC (giải thích + cite chứng cứ) ──
+  - id: "CMD.{{n}}.{{NAME}}"
+    cmd_id: 0
+    wiring: "DEAD"
+    note: "{{lý do chết: vd 'server WIRED both nhưng client constant DORMANT — không send, không receive. Tên lệch (client X vs server Y). Chứng cứ: server-only tại file:line; client enum X không caller. Điều tra: lấy bằng cmd khác?'}}"

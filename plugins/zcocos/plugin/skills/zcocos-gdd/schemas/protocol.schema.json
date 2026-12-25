@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["commands"],
+  "properties": {
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "cmd_id", "wiring", "note"],
+        "allOf": [
+          {
+            "$comment": "controller is mandatory for any CMD the client SENDS (C2S/BOTH) — it is NOT inferable from cmd_id; a wrong controller makes the server silently drop the packet.",
+            "if": {"properties": {"wiring": {"enum": ["C2S", "BOTH"]}}},
+            "then": {"required": ["controller"]}
+          },
+          {
+            "$comment": "single-channel live CMD carries one fields[] (may be empty for a zero-payload ping).",
+            "if": {"properties": {"wiring": {"enum": ["C2S", "S2C"]}}},
+            "then": {"required": ["fields"]}
+          },
+          {
+            "$comment": "BOTH = request->response: both legs required together.",
+            "if": {"properties": {"wiring": {"const": "BOTH"}}},
+            "then": {"required": ["fields_c2s", "fields_s2c"]}
+          },
+          {
+            "$comment": "DEAD = 0 live channels: no payload/controller allowed. (note is mandatory for every CMD; for DEAD it must carry the missing-end evidence + cite in prose so the CMD is never mistaken for usable.)",
+            "if": {"properties": {"wiring": {"const": "DEAD"}}},
+            "then": {
+              "properties": {
+                "fields": false,
+                "fields_c2s": false,
+                "fields_s2c": false,
+                "controller": false
+              }
+            }
+          }
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "cmd_id": {"type": "integer"},
+          "wiring": {"enum": ["C2S", "S2C", "BOTH", "DEAD"]},
+          "controller": {"type": "integer"},
+          "fields": {"type": "array", "items": {"$ref": "#/$defs/field_or_group"}},
+          "fields_c2s": {"type": "array", "items": {"$ref": "#/$defs/field_or_group"}},
+          "fields_s2c": {"type": "array", "items": {"$ref": "#/$defs/field_or_group"}},
+          "note": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "field_or_group": {
+      "oneOf": [
+        {"$ref": "#/$defs/field"},
+        {"$ref": "#/$defs/group"}
+      ]
+    },
+    "field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "type", "cite"],
+      "properties": {
+        "name": {"type": "string"},
+        "type": {"enum": ["int", "long", "short", "byte", "float", "double", "string", "bool"]},
+        "note": {"type": "string"},
+        "cite": {"type": "string"}
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["group", "fields"],
+      "properties": {
+        "group": {"type": "string"},
+        "repeat": {"type": "string"},
+        "when": {"type": "string"},
+        "note": {"type": "string"},
+        "fields": {"type": "array", "items": {"$ref": "#/$defs/field_or_group"}},
+        "cite": {"type": "string"}
+      }
+    }
+  }
+}

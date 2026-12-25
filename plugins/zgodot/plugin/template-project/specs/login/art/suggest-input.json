@@ -1,0 +1,24 @@
+{
+    "feature": "login",
+    "theme": "fantasy RPG dark",
+    "primary_color": "#1a1a2e",
+    "accent_color": "#e94560",
+    "panel_style": "ornate dark frame",
+    "mood": "mysterious, serious",
+    "signals": [
+        "login_success(user_id: String) → flash success overlay, play sfx_login_success, close panel",
+        "login_failed(error_code: String) → shake LblError, play sfx_login_failed, stay open",
+        "panel_closed() → play close animation then queue_free",
+        "state_changed(State.LOADING) → show Spinner, disable form, dim BtnLogin",
+        "state_changed(State.IDLE) → hide Spinner, enable form, update BtnLogin state",
+        "state_changed(State.ERROR) → show LblError with red text, shake animation"
+    ],
+    "interactions": [
+        "tap BtnLogin → press animation (scale 0.95) + submit flow",
+        "tap BtnClose → close panel with animation",
+        "tap BgDim (nếu close_on_bg_click) → same as BtnClose",
+        "type in InputUsername/InputPassword → validate inline, enable/disable BtnLogin",
+        "error state → LblError shake horizontal ±3px"
+    ],
+    "description": "Panel đăng nhập dạng modal trung tâm màn hình. Theme fantasy RPG tối — khung panel có hoa văn vàng tối trên nền navy dark (#1a1a2e). Nút Đăng nhập màu accent đỏ (#e94560). InputField có border mờ, focus border accent. Overlay BgDim semi-transparent để vẫn thấy game world phía sau. Spinner dạng vòng tròn xoay với màu accent."
+}

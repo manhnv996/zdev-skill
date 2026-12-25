@@ -1,0 +1,21 @@
+# effect-progress.yml — per-feature effect tracker (zcocos-effect)
+# Tạo/đọc bởi: zcocos-effect steps. Mỗi scene 1 entry. Re-run skip scene đã done.
+feature: {feature}
+scenes:
+  {scene_name}:
+    surface_id: "{SURFACE}"          # từ ui.yaml surfaces[].id
+    cocos_src:  "src/.../X.js"       # dir = dirname(ui.yaml surface.cite)
+    gd_path:    "client/modules/{feature}/.../{scene}.gd"   # controller edited
+    effects_found:                   # từ step 03 detect_effects.py
+      total: 0
+      port: 0                        # tier PORT
+      port_conditional: 0            # tier PORT_CONDITIONAL (spine)
+      defer: 0                       # tier DEFER (particle/shader)
+      commented: 0                   # live=false, skipped
+    ported: []                       # [{kind, target, cite}] code-gen'd; spine: {kind: "play (spine)", spine_key, cite}
+    deferred: []                     # [{kind, target, cite, reason}] not ported (spine runtime/host missing, particle, shader, cross-feature)
+    skipped_commented: []            # [{kind, target, cite}] commented-out
+    apply:    pending                # done CHỈ khi .gd edited + marker present
+    showcase: pending                # done CHỈ khi .showcase.gd updated
+    verify:   pending                # done CHỈ user set sau khi run editor
+    notes: ""

@@ -1,0 +1,41 @@
+feature: "{feature}"
+
+classes:
+  - name: "{FeatureItem}"
+    extends: Resource
+    fields:
+      - name: id
+        type: String
+        default: ""
+      - name: name
+        type: String
+        default: ""
+      - name: value
+        type: int
+        default: 0
+
+api:
+  - func: initialize
+    params:
+      - name: config
+        type: Dictionary
+    return: void
+    description: "Setup trước khi show"
+  - func: show_panel
+    params: []
+    return: void
+    description: "Hiện panel, bắt đầu load data"
+  - func: hide_panel
+    params: []
+    return: void
+    description: "Ẩn panel"
+
+dependencies:
+  - path: "res://modules/wallet/wallet.gd"
+    reason: "đọc balance"
+  - path: "res://modules/inventory/inventory.gd"
+    reason: "check owned items"
+
+constraints:
+  - max_items: 99
+  - description: "Thêm constraint khác từ docs"

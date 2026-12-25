@@ -1,0 +1,9 @@
+{
+  "name": "zgodot",
+  "version": "2.6.0",
+  "description": "Enterprise plugin for Claude Code with security, performance, and compliance tools",
+  "author": {
+    "name": "ZPS"
+  },
+  "license": "MIT"
+}

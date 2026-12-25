@@ -1,0 +1,139 @@
+[
+  {
+    "gd": "client/src/modules/table/graphics/guis/gui_end_game.gd",
+    "tscn": "client/assets/ui/table/node_table_end_game.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/guis/gui_exploded.gd",
+    "tscn": "client/assets/ui/table/node_table_effect_exploded.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/uis/gui_feedback.gd",
+    "tscn": "client/assets/ui/lobby/ui/node_ui_feedback.tscn"
+  },
+  {
+    "gd": "client/src/modules/player/gui_profile/gui_profile.gd",
+    "tscn": "client/assets/ui/profile/gui/gui_profile.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/uis/gui_setting.gd",
+    "tscn": "client/assets/ui/lobby/ui/node_ui_setting.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/uis/gui_setting_language.gd",
+    "tscn": "client/assets/ui/lobby/ui/node_ui_setting_language.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/guis/gui_table_action_robot.gd",
+    "tscn": "client/assets/ui/table/node_table_action_robot.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/guis/gui_table_quick_chat.gd",
+    "tscn": "client/assets/ui/table/chat/gui_table_quick_chat.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/waiting/gui_table_waiting_start.gd",
+    "tscn": "client/assets/ui/table/waiting/node_table_waiting_start.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/core/card/graphic/node_card_v2.gd",
+    "tscn": "client/assets/ui/table/node_table_card.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/node_lobby_invitation.gd",
+    "tscn": "client/assets/ui/lobby/node_lobby_invite.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/node_lobby_notify.gd",
+    "tscn": "client/assets/ui/lobby/ui/node_lobby_notify.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/effects/graphic/node_table_alert_turn.gd",
+    "tscn": "client/assets/ui/table/node_table_alert_turn.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/ui/node_table_deck.gd",
+    "tscn": "client/assets/ui/table/node_table_deck.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/ui/node_table_deck_player.gd",
+    "tscn": "client/assets/ui/table/node_table_deck_player.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/effects/graphic/node_table_effect_timer.gd",
+    "tscn": "client/assets/ui/table/node_table_effect_timer.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/ui/node_table_note.gd",
+    "tscn": "client/assets/ui/table/node_table_note.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/ui/node_table_player.gd",
+    "tscn": "client/assets/ui/table/node_table_player.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/waiting/node_table_player_waiting.gd",
+    "tscn": "client/assets/ui/table/waiting/node_table_player_waiting.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/waiting/node_table_waiting_chat.gd",
+    "tscn": "client/assets/ui/table/waiting/node_table_waiting_chat.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/graphics/waiting/node_table_waiting_item_chat.gd",
+    "tscn": "client/assets/ui/table/waiting/node_table_waiting_item_chat.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/scene_lobby.gd",
+    "tscn": "client/assets/ui/lobby/scene_lobby.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/uis/ui_currency.gd",
+    "tscn": "client/assets/ui/lobby/ui/node_ui_currency.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/uis/ui_feature_icon.gd",
+    "tscn": "client/assets/ui/lobby/ui/node_ui_feature_icon_bottom.tscn"
+  },
+  {
+    "gd": "client/src/modules/player/gui_profile/uis/ui_profile_avatar_select.gd",
+    "tscn": "client/assets/ui/profile/ui/ui_avatar_select.tscn"
+  },
+  {
+    "gd": "client/src/modules/player/gui_profile/uis/ui_profile_back_front_card_select.gd",
+    "tscn": "client/assets/ui/profile/ui/ui_back_front_card_select.tscn"
+  },
+  {
+    "gd": "client/src/modules/player/gui_profile/uis/ui_profile_search_item.gd",
+    "tscn": "client/assets/ui/profile/ui/ui_profile_search_item.tscn"
+  },
+  {
+    "gd": "client/src/modules/player/gui_profile/uis/ui_profile_tab.gd",
+    "tscn": "client/assets/ui/profile/ui/ui_profile_tab.tscn"
+  },
+  {
+    "gd": "client/src/modules/player/gui_profile/uis/ui_profile_tab_front_card.gd",
+    "tscn": "client/assets/ui/profile/ui/ui_profile_front_card.tscn"
+  },
+  {
+    "gd": "client/src/modules/player/gui_profile/uis/ui_profile_tab_info.gd",
+    "tscn": "client/assets/ui/profile/ui/ui_profile_info.tscn"
+  },
+  {
+    "gd": "client/src/modules/player/gui_profile/uis/ui_profile_tab_scrollable.gd",
+    "tscn": "client/assets/ui/profile/ui/ui_profile_scrollable.tscn"
+  },
+  {
+    "gd": "client/src/modules/lobby/graphic/uis/ui_setting_language_item.gd",
+    "tscn": "client/assets/ui/lobby/ui/node_ui_setting_language_item.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/scene_table.gd",
+    "tscn": "client/assets/ui/table/scene_table.tscn"
+  },
+  {
+    "gd": "client/src/modules/table/scene_base_table.gd",
+    "tscn": "client/assets/ui/table/scene_table.tscn",
+    "_note": "no dedicated tscn found — using scene_table.tscn as fallback"
+  }
+]

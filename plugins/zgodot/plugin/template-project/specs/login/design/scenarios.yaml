@@ -1,0 +1,47 @@
+feature: "login"
+
+happy_path:
+  - id: S-01
+    scenario: "Đăng nhập thành công"
+    given: "Panel đang IDLE, username ≥3 ký tự, password ≥6 ký tự"
+    when: "User nhấn BtnLogin, server trả login_success"
+    expected: "State → SUCCESS, signal login_success(user_id) emit, panel đóng sau animation"
+  - id: S-02
+    scenario: "Đóng panel thủ công bằng BtnClose"
+    given: "Panel đang IDLE"
+    when: "User nhấn BtnClose"
+    expected: "Signal panel_closed emit, close animation chạy, panel queue_free"
+
+edge_cases:
+  - id: S-10
+    scenario: "Username hoặc password rỗng → BtnLogin bị disable"
+    given: "Panel đang IDLE"
+    when: "Một trong hai field để trống"
+    expected: "BtnLogin.disabled = true, không thể gửi request"
+  - id: S-11
+    scenario: "Username quá ngắn → BtnLogin disable, không hiện lỗi ngay"
+    given: "Panel đang IDLE"
+    when: "User nhập username < 3 ký tự"
+    expected: "BtnLogin.disabled = true, LblError vẫn ẩn (chưa blur field)"
+  - id: S-12
+    scenario: "Mở và đóng panel nhanh liên tục không crash"
+    given: "Panel chưa hiện"
+    when: "show_panel() rồi ngay lập tức hide_panel() lặp lại 5 lần"
+    expected: "Không crash, không memory leak, không signal bị emit thừa"
+
+error_cases:
+  - id: S-20
+    scenario: "Server trả ERR_INVALID_CREDENTIALS"
+    given: "State LOADING, đang chờ server"
+    when: "Server emit login_failed với error_code=ERR_INVALID_CREDENTIALS"
+    expected: "State → ERROR, LblError hiện 'Tên đăng nhập hoặc mật khẩu không đúng', signal login_failed emit"
+  - id: S-21
+    scenario: "Server trả ERR_ACCOUNT_LOCKED"
+    given: "State LOADING"
+    when: "Server emit login_failed với error_code=ERR_ACCOUNT_LOCKED"
+    expected: "State → ERROR, LblError hiện 'Tài khoản bị khoá. Vui lòng liên hệ hỗ trợ'"
+  - id: S-22
+    scenario: "Request timeout — server không phản hồi"
+    given: "State LOADING, request_timeout=10.0"
+    when: "10 giây trôi qua không có phản hồi"
+    expected: "State → ERROR, LblError hiện 'Kết nối thất bại. Vui lòng thử lại sau', signal login_failed('ERR_SERVER_DOWN') emit"

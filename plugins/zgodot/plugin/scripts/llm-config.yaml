@@ -1,0 +1,26 @@
+# LLM Provider Config — switch provider bằng cách đổi `active`
+# Supported: openai, anthropic (thêm provider mới bên dưới)
+
+active: openai
+
+providers:
+  openai:
+    api_key_env: OPENAI_API_KEY        # set env var này, không hardcode key
+    model: gpt-4o                      # supports vision (image input)
+    max_tokens: 4096
+    temperature: 0.3
+    image_detail: high                 # low | high | auto
+
+  anthropic:
+    api_key_env: ANTHROPIC_API_KEY
+    model: claude-opus-4-6
+    max_tokens: 4096
+    temperature: 0.3
+    # anthropic gửi image qua base64 media_type
+
+# Thêm provider mới:
+# my_provider:
+#   api_key_env: MY_PROVIDER_API_KEY
+#   model: model-name
+#   max_tokens: 4096
+#   temperature: 0.3

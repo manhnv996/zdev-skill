@@ -1,0 +1,14 @@
+# bridges.yaml — native bridge contract. signal name EXACT. required: id, note, available, signals, cite.
+# platform/lifecycle/note porter-critical cho native port — ĐỪNG rớt (đặc biệt platform).
+bridges:
+  - id: "BR.{{Plugin}}"
+    native_module: "{{NativeName}}"            # arg của loadPlugin("<NativeName>")
+    note: "{{1-2 câu: bridge này làm gì, dùng khi nào, ai gọi}}"
+    platform: "{{android|ios|both|web}}"       # JSB binding location / cc.sys.os branch / filename prefix
+    lifecycle: "{{khi nào invoke; callback sync/async, single-shot/streamed; thread/timing}}"
+    available: "{{stub|ready|tbd}}"
+    signals:                                   # native → JS callbacks; tách on_success/on_failure thành 2 entry nếu provider phân biệt
+      - { name: "{{signal}}", payload: "{{type}}", cite: "{{file:line}}" }
+    invoke:                                    # JS → native calls
+      - { name: "{{method}}", args: "{{args}}", returns_via: "{{callback|sync}}", cite: "{{file:line}}" }
+    cite: "{{file:line}}"

@@ -1,0 +1,34 @@
+procedures:
+  - id: PROCA
+    owner: ModA
+    kind: trigger_handler
+    trigger: "user tap"
+    cmd: CMD.10.FOO
+    note: "Send FOO with validated input; EMPTY branch aborts before send."
+    branches:
+      - case: OK
+        condition: "input valid"
+        steps:
+          - { desc: "read input + deep config path", reads: [ENT.Thing, "ENT.OfferCatalog.<id>.price"], cite: "client.js:11" }
+          - { desc: "send foo", writes: [ENT.Thing], cite: "client.js:12" }
+        cite: "client.js:11"
+      - case: EMPTY
+        condition: "no input"
+        steps:
+          - { desc: "abort", cite: "client.js:13" }
+        cite: "client.js:13"
+    cite: "client.js:11"
+  - id: CLIENT.HandleListResp
+    owner: ModA
+    kind: response_handler
+    cmd: CMD.12.LIST
+    trigger: "LIST push received"
+    note: "Render list received from LIST push; fans out to OTHERFEATURE."
+    branches:
+      - case: OK
+        steps:
+          - { desc: "render list", cite: "client.js:13" }
+        cite: "client.js:13"
+    cross_feature:
+      - { call: fetchOther, target: OTHERFEATURE, cite: "client.js:13" }
+    cite: "client.js:13"

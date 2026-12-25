@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["bridges"],
+  "properties": {
+    "bridges": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "note", "available", "signals", "cite"],
+        "properties": {
+          "id": {"type": "string"},
+          "native_module": {"type": "string"},
+          "note": {"type": "string", "minLength": 1},
+          "platform": {"enum": ["android", "ios", "both", "web"]},
+          "lifecycle": {"type": "string"},
+          "available": {"enum": ["stub", "ready", "tbd"]},
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["name", "cite"],
+              "properties": {
+                "name": {"type": "string"},
+                "payload": {"type": "string"},
+                "cite": {"type": "string"}
+              }
+            }
+          },
+          "invoke": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["name", "cite"],
+              "properties": {
+                "name": {"type": "string"},
+                "args": {"type": "string"},
+                "returns_via": {"enum": ["callback", "sync"]},
+                "cite": {"type": "string"}
+              }
+            }
+          },
+          "cite": {"type": "string"}
+        }
+      }
+    }
+  }
+}

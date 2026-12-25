@@ -1,0 +1,69 @@
+# scenarios.yaml — template
+# File này do `zgodot-design-gen` tạo ra tại specs/{feature}/design/scenarios.yaml
+# Đọc bởi: zgodot:code (test phase), zgodot:design (review)
+# Scenarios ở mức behavior — user nhìn thấy gì, không phải technical assertion
+#
+# Quy tắc đánh ID:
+#   S-01..S-09  → happy_path
+#   S-10..S-19  → edge_cases
+#   S-20..S-29  → error_cases
+# Nếu split thành nhiều file: mỗi file dùng range riêng, không chồng nhau
+#
+# Quy tắc bắt buộc cho feature có network call:
+#   - Mỗi server cmd PHẢI có ít nhất 1 happy_path scenario (error_code == 0)
+#   - Mỗi error_code riêng biệt trong protocol.yaml PHẢI có 1 scenario trong error_cases
+#   - PHẢI có scenario kiểm tra full packet flow:
+#       recv packet parse → handler → state transition → UI effect
+#   - PHẢI có edge case: late response (response đến sau khi panel đã đóng)
+#   - PHẢI có edge case: duplicate response cho cùng 1 cmd
+
+feature: "{feature}"
+
+happy_path:
+  - id: S-01
+    scenario: "Mở panel với data có sẵn"
+    expected: "Items hiện đầy đủ, state IDLE"
+    network_trigger: "recv {FEATURE}_INFO, error_code=0, items=[...]"
+  - id: S-02
+    scenario: "Chọn item"
+    expected: "Panel phản hồi, signal item_selected emit"
+  - id: S-03
+    scenario: "Đóng panel"
+    expected: "Panel biến mất, không crash"
+  # Thêm 1 scenario per server cmd có trong protocol.yaml:
+  # - id: S-04
+  #   scenario: "Claim item thành công"
+  #   expected: "Balance cập nhật, item biến mất khỏi list"
+  #   network_trigger: "recv {FEATURE}_CLAIM, error_code=0"
+
+edge_cases:
+  - id: S-10
+    scenario: "Mở panel khi không có data"
+    expected: "Hiện empty state, không blank"
+    network_trigger: "recv {FEATURE}_INFO, error_code=0, items=[]"
+  - id: S-11
+    scenario: "Mở → đóng liên tục nhanh"
+    expected: "Không glitch, không memory leak"
+  - id: S-12
+    scenario: "Server response đến sau khi panel đã đóng (late response)"
+    expected: "Không crash, state không đổi, UI không update"
+    network_trigger: "hide_panel() → recv {FEATURE}_INFO (delayed)"
+  - id: S-13
+    scenario: "Server gửi duplicate response cho cùng 1 cmd"
+    expected: "Chỉ xử lý lần đầu, không render 2 lần, không crash"
+    network_trigger: "recv {FEATURE}_INFO × 2 liên tiếp"
+
+error_cases:
+  # Mỗi error_code trong protocol.yaml → 1 scenario riêng biệt
+  - id: S-20
+    scenario: "Server trả error_code != 0 (lỗi nghiệp vụ)"
+    expected: "Hiện message lỗi đúng theo error_code, state ERROR"
+    network_trigger: "recv {FEATURE}_INFO, error_code=1"
+  - id: S-21
+    scenario: "Server timeout — không nhận response sau N giây"
+    expected: "Hiện error sau timeout, có nút retry, state ERROR"
+    network_trigger: "send {FEATURE}_INFO → no recv within timeout"
+  - id: S-22
+    scenario: "Server trả error_code không có trong danh sách đã biết"
+    expected: "Fallback message chung, không crash"
+    network_trigger: "recv {FEATURE}_INFO, error_code=999 (unknown)"

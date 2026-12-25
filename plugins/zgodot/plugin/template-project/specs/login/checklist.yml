@@ -1,0 +1,38 @@
+feature: login
+design:
+  nodes:     pending   # specs/login/design/nodes.md
+  flow:      pending   # specs/login/design/flow.md
+  data:      pending   # specs/login/design/data.yaml
+  protocol:  pending   # specs/login/design/protocol.yaml
+  scenarios: pending   # specs/login/design/scenarios.yaml
+  review:    pending   # specs/login/design/review.md
+  grader:    pending
+code:
+  spec:      pending   # specs/login/code/spec.md
+  plan:      pending   # specs/login/code/plan.md
+  impl:      pending   # client/modules/login/
+  test:      pending   # client/tests/login/
+  testcases: pending   # specs/login/code/testcases.md
+  review:    pending   # specs/login/code/review.md
+  grader:    pending
+art:
+  preview:   pending   # client/preview/login/PreviewLogin.tscn
+  explore:   pending   # specs/login/art/suggest-input.json
+  suggest:   pending   # specs/login/art/art-suggest.md
+  plan:      pending   # specs/login/art/plan.md
+  impl:      pending   # client/modules/login/*.tscn
+  showcase:  pending   # client/preview/login/ShowcaseLogin.tscn
+  test:      pending   # specs/login/art/test.md
+  review:    pending   # specs/login/art/review.md
+  grader:    pending   # specs/login/art/grader.md
+polish:
+  spec:      pending   # specs/login/polish/spec.md
+  e2e:       pending   # specs/login/polish/e2e.md
+  test:      pending   # specs/login/polish/test.md
+  review:    pending   # specs/login/polish/review.md
+  grader:    pending   # specs/login/polish/grader.md
+review:
+  senior-art: pending  # specs/login/review/senior-art.md
+  senior-dev: pending  # specs/login/review/senior-dev.md
+  lead-art:   pending  # specs/login/review/lead-art.md
+  lead-dev:   pending  # specs/login/review/lead-dev.md

@@ -1,0 +1,44 @@
+commands:
+  - id: CMD.10.FOO
+    cmd_id: 10
+    wiring: C2S
+    controller: 0
+    note: "Client gửi auth token lên server khi bắt đầu phiên — fire-and-forget, không chờ response trên cmd này."
+    fields:
+      - { name: token, type: string, cite: "client.js:5" }
+  - id: CMD.11.BAR
+    cmd_id: 11
+    wiring: BOTH
+    controller: 1
+    note: "Request-response: client gửi req_id, server trả result code. Dùng cho thao tác cần xác nhận thành/bại."
+    fields_c2s:
+      - { name: req_id, type: int, cite: "client.js:11" }
+    fields_s2c:
+      - { name: result, type: byte, cite: "server.java:12" }
+  - id: CMD.12.LIST
+    cmd_id: 12
+    wiring: S2C
+    note: "Server push danh sách offer xuống client (mỗi offer có items lồng + bonus điều kiện). Client chỉ nhận, không request cmd này."
+    fields:
+      - { name: offers_count, type: short, cite: "server.java:20" }
+      - group: offers
+        repeat: offers_count
+        cite: "server.java:21"
+        fields:
+          - { name: id, type: int, cite: "server.java:22" }
+          - { name: price, type: double, cite: "server.java:23" }
+          - { name: items_count, type: int, cite: "server.java:24" }
+          - group: items
+            repeat: items_count
+            fields:
+              - { name: itemType, type: int, cite: "server.java:25" }
+              - { name: rate, type: float, note: "via packItem", cite: "server.java:26" }
+      - group: duringBonus
+        when: hasBonus
+        cite: "server.java:27"
+        fields:
+          - { name: bonus, type: long, cite: "server.java:28" }
+  - id: CMD.13.GHOST
+    cmd_id: 13
+    wiring: DEAD
+    note: "server WIRED both (req channelId; resp room list) nhưng client constant DORMANT: không send, không receive. Tên lệch (client GHOST vs server GET_LIST_ROOMS). Chứng cứ: server-only tại server.java:30; client enum GHOST không caller. Điều tra: lobby lấy bằng cmd khác?"

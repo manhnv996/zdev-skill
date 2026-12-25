@@ -1,0 +1,24 @@
+feature: "shop"
+
+code:
+  spec:      specs/shop/code/spec.md
+  impl:      client/modules/shop/
+  nodes:     specs/shop/design/nodes.md
+
+rules:
+  art:       docs/rules/art-conventions.md
+
+rubrics:
+  art:       docs/rubrics/art-rubric.md
+
+output:
+  suggest_input: specs/shop/art/suggest-input.json
+  art_suggest:   specs/shop/art/art-suggest.md
+  plan:          specs/shop/art/plan.md
+  preview:       specs/shop/art/preview.md
+  showcase:      specs/shop/art/showcase.md
+  test:          specs/shop/art/test.md
+  review:        specs/shop/art/review.md
+  grader:        specs/shop/art/grader.md
+  assets:        client/assets/shop/
+  scenes:        client/modules/shop/shop_panel.tscn

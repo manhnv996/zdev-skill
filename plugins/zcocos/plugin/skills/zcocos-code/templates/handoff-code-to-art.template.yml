@@ -1,0 +1,18 @@
+# handoff/code-to-art.yml — template
+# File này do `zgodot:code` tạo ra tại specs/{feature}/handoff/code-to-art.yml
+# Đọc bởi: zgodot:art (spec, impl)
+
+feature: {feature}
+
+code:
+  spec:   specs/{feature}/code/spec.md
+  impl:   client/modules/{feature}/
+  ui:     specs/{feature}/design/ui.yaml
+  # Mockup .tscn do code phase sinh (named nodes + layout phỏng đoán, KHÔNG 1:1).
+  # Art phase convert Cocos JSON → .tscn layout chính xác và REPLACE + rebind các file này.
+  mockup_scenes:
+    - {scene_path}   # layout phỏng đoán — art replace
+
+output:
+  spec:   specs/{feature}/art/spec.md
+  assets: client/assets/{feature}/

@@ -1,0 +1,93 @@
+feature: "shop"
+
+happy_path:
+  - id: S-01
+    scenario: "Mở shop, danh sách item hiện đầy đủ"
+    steps:
+      - "Gọi show_panel()"
+      - "Server trả shop_items_loaded với 6 items, gold=500"
+    expected: "State IDLE, ItemGrid hiện 6 card, LblGold hiện '🪙 500'"
+
+  - id: S-02
+    scenario: "Chọn item, xem tên và giá ở Footer"
+    steps:
+      - "Click vào ShopItemCard bất kỳ"
+    expected: "Footer cập nhật LblSelectedName và LblSelectedPrice, BtnBuy enabled nếu đủ gold"
+
+  - id: S-03
+    scenario: "Mua item thành công, gold giảm"
+    steps:
+      - "Chọn item giá 50 gold, gold hiện tại 500"
+      - "Nhấn BtnBuy → dialog confirm"
+      - "Nhấn 'Có' → server trả shop_purchase_success"
+    expected: "emit item_purchased('item_id', 1), LblGold cập nhật '🪙 450', item card hiện badge 'Đã sở hữu'"
+
+  - id: S-04
+    scenario: "Switch tab, items filter đúng category"
+    steps:
+      - "Đang ở tab Vũ khí, click tab Giáp"
+    expected: "State LOADING, gửi shop_load_items {category: 'armor'}, ItemGrid hiển thị chỉ items armor"
+
+  - id: S-05
+    scenario: "Đóng panel"
+    steps:
+      - "Nhấn BtnClose hoặc click BgDim"
+    expected: "emit panel_closed, animation close chạy, panel ẩn đi"
+
+edge_cases:
+  - id: S-10
+    scenario: "Category không có item nào → EMPTY state"
+    steps:
+      - "Server trả shop_items_loaded với items = []"
+    expected: "State EMPTY, EmptyState visible, LblEmptyMsg hiện 'Không có vật phẩm trong danh mục này'"
+
+  - id: S-11
+    scenario: "Không đủ gold → BtnBuy disabled"
+    steps:
+      - "Chọn item giá 200 gold, gold hiện tại = 50"
+    expected: "BtnBuy disabled (grayed out), không thể nhấn mua"
+
+  - id: S-12
+    scenario: "Item đã owned → BtnBuy disabled và hiện 'Đã sở hữu'"
+    steps:
+      - "Chọn item có owned = true"
+    expected: "BtnBuy disabled, text BtnBuy đổi thành 'Đã sở hữu', không thể mua lại"
+
+  - id: S-13
+    scenario: "Mở đóng nhanh liên tục không crash"
+    steps:
+      - "Gọi show_panel() rồi hide_panel() liên tục 5 lần"
+    expected: "Không crash, không memory leak, không có request trùng lặp gửi server"
+
+  - id: S-14
+    scenario: "Scroll danh sách nhiều item"
+    steps:
+      - "Server trả 12 items"
+      - "Scroll xuống cuối danh sách"
+    expected: "Scroll mượt, tất cả items hiển thị đúng, không mất item"
+
+error_cases:
+  - id: S-20
+    scenario: "Load danh sách thất bại (mạng lỗi)"
+    steps:
+      - "show_panel(), server không phản hồi hoặc timeout 10s"
+    expected: "State ERROR, ErrorPanel visible với thông báo lỗi, BtnRetry hiển thị"
+
+  - id: S-21
+    scenario: "Mua item thất bại ERR_NOT_ENOUGH_GOLD"
+    steps:
+      - "Nhấn BtnBuy, server trả shop_purchase_failed {error_code: 'ERR_NOT_ENOUGH_GOLD'}"
+    expected: "Về IDLE, hiện toast 'Không đủ vàng!', BtnBuy tự disable"
+
+  - id: S-22
+    scenario: "Server timeout khi đang mua"
+    steps:
+      - "Gửi shop_purchase, không có phản hồi sau 10s"
+    expected: "State ERROR, ErrorPanel visible, không bị trừ gold, có thể retry"
+
+  - id: S-23
+    scenario: "Server trả ERR_ITEM_NOT_FOUND"
+    steps:
+      - "Gửi shop_purchase với item_id không hợp lệ"
+      - "Server trả shop_purchase_failed {error_code: 'ERR_ITEM_NOT_FOUND'}"
+    expected: "Về IDLE, hiện toast 'Vật phẩm không tồn tại', tải lại danh sách"

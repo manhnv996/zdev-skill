@@ -1,0 +1,14 @@
+bridges:
+  - id: BR.Plug
+    gdd_ref: BR.Plug
+    native_module: PlugSDK
+    purpose: "social login"
+    platform: both
+    lifecycle: "init on boot"
+    path: "modules/demo/plug_bridge.gd"
+    available: stub
+    signals:
+      - { name: signed_in, gdd_ref: BR.Plug.signed_in, payload: "token: String", cite: "client.js:30" }
+    invoke:
+      - { name: sign_in, args: "", returns_via: callback, cite: "client.js:31" }
+    cite: "client.js:29"

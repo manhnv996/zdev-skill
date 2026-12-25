@@ -1,0 +1,35 @@
+feature: "{feature}"
+
+client_to_server:
+  - cmd: "{feature}_request"
+    payload:
+      - name: user_id
+        type: String
+      - name: data
+        type: Dictionary
+    when: "Mô tả khi nào gửi"
+
+  - cmd: "{feature}_cancel"
+    payload: []
+    when: "User huỷ action"
+
+server_to_client:
+  - event: "{feature}_success"
+    payload:
+      - name: result
+        type: Dictionary
+    when: "Server xử lý thành công"
+
+  - event: "{feature}_failed"
+    payload:
+      - name: error_code
+        type: String
+    when: "Server trả về lỗi"
+
+error_codes:
+  - code: "ERR_001"
+    meaning: "Mô tả lỗi"
+    client_action: "Hiện thông báo, retry hoặc fallback"
+  - code: "ERR_002"
+    meaning: "Mô tả lỗi"
+    client_action: "Hiện thông báo"

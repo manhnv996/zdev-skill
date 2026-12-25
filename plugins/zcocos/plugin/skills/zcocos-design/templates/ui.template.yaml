@@ -1,0 +1,41 @@
+# ui.yaml — UI surfaces 1:1 from gdd ui.yaml (passthrough + gdd_ref).
+# surface: id, gdd_ref (= gdd surface id), kind, controller, cite, extends?.
+# extends = Godot base class for the surface controller. Set when gdd records source-side
+# inheritance (e.g. cocos SceneX extends SceneBase → design SceneX extends SceneBase Godot class)
+# OR when ARCHITECTURE.md mandates a project base for a kind. Omit → defaults to Godot built-in
+# per kind (scene/popup/overlay → Control; component → Node). Code phase reads this for `extends`
+# in <snake>.gd.
+# elements: widget/thứ porter dựng lại; mỗi {name, role, note?, gdd_ref?, cite}; role ∈ button/input/label/list/toggle/image/container/progress; elements dùng `name` (không có `id`).
+# states:   hình thái hiển thị (visible/error/empty/variant); mỗi {id, gdd_ref, desc?, shows[]?, cite}. KHÔNG có owner.
+# reactions: MỌI event client-side surface phản ứng; passthrough 1:1 từ gdd; mỗi {id, gdd_ref, trigger, case?, <≥1 effect>, cite}
+#   trigger prefix: tap:/input:/lifecycle:/timer:/clock:/listen:/anim_done:/async:/recv:
+#     recv:CMD.X = UI update do nhận response CMD.X (server-driven); kèm `case` = outcome (passthrough verbatim từ gdd).
+#   effect (≥1 bắt buộc): emit: SIG | to_state: STATE | local: "desc" | animate: "desc" | sfx: "desc" | navigate: "push:<scene>|replace:<scene>|pop"
+surfaces:
+  - id: "{{SURFACE}}"
+    gdd_ref: "{{SURFACE}}"
+    kind: "{{scene|popup|component|overlay}}"
+    controller: "{{Controller}}"
+    extends: "{{BaseClass}}"             # optional — Godot base (Control/Node) hoặc project class_name (vd SceneXBase). Bỏ qua → default per kind.
+    scene_path: "{{module_path}}/scenes/{{snake}}.tscn"
+    note: "{{copied verbatim từ gdd surface.note}}"
+    cite: "{{file:line}}"
+    elements:                            # widget/thứ trong surface (passthrough từ gdd)
+      - { name: "{{widget}}", role: "{{button|input|label|list|toggle|image|container|progress}}", note: "{{validation/i18n...}}", cite: "{{file:line}}" }
+      # gdd_ref optional trên element — set nếu gdd element có id riêng:
+      # - { name: "{{widget}}", role: "{{role}}", gdd_ref: "{{gdd_element_id}}", cite: "{{file:line}}" }
+    states:                              # hình thái hiển thị (showcase 1 test/state); passthrough từ gdd
+      - { id: "{{SURFACE}}.{{STATE}}", gdd_ref: "{{SURFACE}}.{{STATE}}", desc: "{{mô tả}}", shows: ["{{element}}"], cite: "{{file:line}}" }
+    reactions:                           # mọi event client-side — passthrough trigger+effect verbatim từ gdd
+      # trigger tiền-tố: tap:/input:/lifecycle:/timer:/clock:/listen:/anim_done:/async:
+      # effect (≥1): emit: SIG | to_state: STATE | local: "desc" | animate: "desc" | sfx: "desc" | navigate: "push:<scene>|replace:<scene>|pop"
+      - { id: "{{SURFACE}}.R.{{name}}", gdd_ref: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", emit: "{{SURFACE}}.SIG.{{name}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", gdd_ref: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", to_state: "{{SURFACE}}.{{STATE}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", gdd_ref: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", local: "{{desc}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", gdd_ref: "{{SURFACE}}.R.{{name}}", trigger: "listen:{{event}}", to_state: "{{SURFACE}}.{{STATE}}", animate: "{{desc}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", gdd_ref: "{{SURFACE}}.R.{{name}}", trigger: "listen:{{event}}", to_state: "{{SURFACE}}.{{STATE}}", sfx: "{{sound desc}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", gdd_ref: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", navigate: "push:{{TargetSurface}}", sfx: "{{sound desc}}", cite: "{{file:line}}" }
+      - { id: "{{SURFACE}}.R.{{name}}", gdd_ref: "{{SURFACE}}.R.{{name}}", trigger: "tap:{{element}}", navigate: "pop", cite: "{{file:line}}" }
+      # server-driven: passthrough recv:CMD + case verbatim từ gdd (1 reaction / outcome)
+      - { id: "{{SURFACE}}.R.{{name}}", gdd_ref: "{{SURFACE}}.R.{{name}}", trigger: "recv:CMD.{{n}}.{{NAME}}", case: "{{OUTCOME}}", to_state: "{{SURFACE}}.{{STATE}}", cite: "{{file:line}}" }
+dropped: []

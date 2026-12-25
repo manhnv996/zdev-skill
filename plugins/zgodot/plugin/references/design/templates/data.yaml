@@ -1,0 +1,35 @@
+# data.yaml — template
+# File này do `zgodot-design-gen` tạo ra tại specs/{feature}/design/data.yaml
+# Đọc bởi: zgodot:code — để viết classes và function signatures
+
+feature: "{feature}"
+
+classes:
+  - name: "{FeatureItem}"
+    extends: Resource
+    fields:
+      - name: id
+        type: String
+        default: ""
+      - name: name
+        type: String
+        default: ""
+
+api:
+  - func: initialize
+    params:
+      - name: config
+        type: Dictionary
+    return: void
+    description: "Setup trước khi show"
+  - func: show_panel
+    params: []
+    return: void
+    description: "Hiện panel, bắt đầu load data"
+
+dependencies:
+  - path: "res://modules/{module}/{module}.gd"
+    reason: "mô tả lý do dùng"
+
+constraints:
+  - max_items: 99

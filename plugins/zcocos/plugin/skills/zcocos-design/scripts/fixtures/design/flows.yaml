@@ -1,0 +1,9 @@
+procedures:
+  - id: PROCA
+    gdd_ref: PROCA
+    owner: ModA
+    kind: trigger_handler
+    module_path: "modules/demo/proc_a.gd"
+    steps:
+      - { desc: "start act", writes: [ENT.Thing], cite: "client.js:55" }
+    cite: "client.js:54"

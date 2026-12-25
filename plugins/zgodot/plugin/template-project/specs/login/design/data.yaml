@@ -1,0 +1,63 @@
+feature: "login"
+
+classes:
+  - name: LoginCredentials
+    extends: RefCounted
+    fields:
+      - name: username
+        type: String
+        default: ""
+        description: "Tên đăng nhập của người dùng"
+      - name: password
+        type: String
+        default: ""
+        description: "Mật khẩu (không lưu sau khi gửi)"
+
+  - name: LoginResult
+    extends: RefCounted
+    fields:
+      - name: user_id
+        type: String
+        default: ""
+        description: "ID duy nhất của user do server cấp"
+      - name: token
+        type: String
+        default: ""
+        description: "Auth token để dùng cho các request tiếp theo"
+      - name: username
+        type: String
+        default: ""
+        description: "Tên đăng nhập đã được server xác nhận"
+
+api:
+  - func: initialize
+    params:
+      - name: config
+        type: Dictionary
+    return: void
+    description: "Setup panel trước khi show. config có thể chứa: close_on_bg_click, request_timeout"
+  - func: show_panel
+    params: []
+    return: void
+    description: "Hiện panel với animation, reset form về IDLE, focus InputUsername"
+  - func: hide_panel
+    params: []
+    return: void
+    description: "Ẩn panel với animation close, emit panel_closed, queue_free"
+
+dependencies: []
+# Login là feature tự chứa (self-contained), không phụ thuộc module khác.
+# Sau khi login thành công, parent scene nhận signal login_success(user_id)
+# và tự xử lý lưu token, cập nhật session.
+
+constraints:
+  - username_min_length: 3
+    description: "Tên đăng nhập tối thiểu 3 ký tự"
+  - username_max_length: 32
+    description: "Tên đăng nhập tối đa 32 ký tự"
+  - password_min_length: 6
+    description: "Mật khẩu tối thiểu 6 ký tự"
+  - password_max_length: 64
+    description: "Mật khẩu tối đa 64 ký tự"
+  - description: "BtnLogin bị disable khi bất kỳ field nào không hợp lệ"
+  - description: "Không lưu password ở bất kỳ biến persistent nào sau khi gửi"

@@ -1,0 +1,42 @@
+feature: "login"
+
+client_to_server:
+  - cmd: "login_request"
+    payload:
+      - name: username
+        type: String
+      - name: password
+        type: String
+    when: "User nhấn BtnLogin với credentials hợp lệ (đã qua validation phía client)"
+
+  - cmd: "login_cancel"
+    payload: []
+    when: "User đóng panel khi đang ở state LOADING (BtnClose pressed)"
+
+server_to_client:
+  - event: "login_success"
+    payload:
+      - name: user_id
+        type: String
+      - name: token
+        type: String
+      - name: username
+        type: String
+    when: "Server xác thực credentials thành công"
+
+  - event: "login_failed"
+    payload:
+      - name: error_code
+        type: String
+    when: "Server từ chối đăng nhập hoặc xảy ra lỗi"
+
+error_codes:
+  - code: "ERR_INVALID_CREDENTIALS"
+    meaning: "Username hoặc password không đúng"
+    client_action: "Hiện LblError: 'Tên đăng nhập hoặc mật khẩu không đúng', state → ERROR"
+  - code: "ERR_ACCOUNT_LOCKED"
+    meaning: "Tài khoản bị khoá do đăng nhập sai quá nhiều lần"
+    client_action: "Hiện LblError: 'Tài khoản bị khoá. Vui lòng liên hệ hỗ trợ', state → ERROR"
+  - code: "ERR_SERVER_DOWN"
+    meaning: "Server không phản hồi (timeout phía client hoặc server down)"
+    client_action: "Hiện LblError: 'Kết nối thất bại. Vui lòng thử lại sau', state → ERROR"

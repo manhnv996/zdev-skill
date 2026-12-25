@@ -1,0 +1,7 @@
+usecases:
+  - id: UC.do_thing
+    actor: user
+    main_flow: "tap act → CMD 10 → DONE"
+    alt_flows:
+      - { id: UC.do_thing.cancel, kind: edge, cite: "client.js:35" }
+    cite: "client.js:34"

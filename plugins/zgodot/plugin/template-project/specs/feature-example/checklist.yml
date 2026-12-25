@@ -1,0 +1,38 @@
+feature: feature-example
+design:
+  nodes:     pending   # specs/{feature}/design/nodes.md
+  flow:      pending   # specs/{feature}/design/flow.md
+  data:      pending   # specs/{feature}/design/data.yaml
+  protocol:  pending   # specs/{feature}/design/protocol.yaml
+  scenarios: pending   # specs/{feature}/design/scenarios.yaml
+  review:    pending   # specs/{feature}/design/review.md
+  grader:    pending
+code:
+  spec:      pending   # specs/{feature}/code/spec.md
+  plan:      pending   # specs/{feature}/code/plan.md
+  impl:      pending   # client/modules/{feature}/
+  test:      pending   # client/tests/{feature}/
+  testcases: pending   # specs/{feature}/code/testcases.md
+  review:    pending   # specs/{feature}/code/review.md
+  grader:    pending
+art:
+  preview:   pending   # client/preview/{feature}/Preview{Feature}.tscn
+  explore:   pending   # specs/{feature}/art/suggest-input.json
+  suggest:   pending   # specs/{feature}/art/art-suggest.md
+  plan:      pending   # specs/{feature}/art/plan.md
+  impl:      pending   # client/modules/{feature}/*.tscn
+  showcase:  pending   # client/preview/{feature}/Showcase{Feature}.tscn
+  test:      pending   # specs/{feature}/art/test.md
+  review:    pending   # specs/{feature}/art/review.md
+  grader:    pending   # specs/{feature}/art/grader.md
+polish:
+  spec:      pending   # specs/{feature}/polish/spec.md
+  e2e:       pending   # specs/{feature}/polish/e2e.md
+  test:      pending   # specs/{feature}/polish/test.md
+  review:    pending   # specs/{feature}/polish/review.md
+  grader:    pending   # specs/{feature}/polish/grader.md
+review:
+  senior-art: pending  # specs/{feature}/review/senior-art.md
+  senior-dev: pending  # specs/{feature}/review/senior-dev.md
+  lead-art:   pending  # specs/{feature}/review/lead-art.md
+  lead-dev:   pending  # specs/{feature}/review/lead-dev.md

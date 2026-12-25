@@ -1,0 +1,7 @@
+procedures:
+  - id: PROCA
+    owner: ModA
+    kind: trigger_handler
+    steps:
+      - { desc: "start act", writes: [ENT.Thing], cite: "client.js:55" }
+    cite: "client.js:54"

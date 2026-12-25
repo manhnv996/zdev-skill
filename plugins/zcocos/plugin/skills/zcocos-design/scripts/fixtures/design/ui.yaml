@@ -1,0 +1,16 @@
+surfaces:
+  - id: SURFACEA
+    gdd_ref: SURFACEA
+    kind: scene
+    controller: CtrlA
+    scene_path: "modules/demo/scenes/surface_a.tscn"
+    cite: "client.js:20"
+    elements:
+      - { name: tfInput, role: input, note: "validated", cite: "client.js:24" }
+    states:
+      - { id: SURFACEA.ERROR, gdd_ref: SURFACEA.ERROR, desc: "request failed view", shows: [tfInput], cite: "client.js:21" }
+    reactions:
+      - { id: SURFACEA.R.act, gdd_ref: SURFACEA.R.act, trigger: "tap:btnAct", emit: SURFACEA.SIG.act_requested, cite: "client.js:23" }
+      - { id: SURFACEA.R.to_error, gdd_ref: SURFACEA.R.to_error, trigger: "listen:errorResolved", to_state: SURFACEA.ERROR, cite: "client.js:22" }
+      - { id: SURFACEA.R.play, gdd_ref: SURFACEA.R.play, trigger: "tap:btnPlay", navigate: "push:UI.Other", sfx: "deal sound", cite: "client.js:25" }
+      - { id: SURFACEA.R.on_list, gdd_ref: SURFACEA.R.on_list, trigger: "recv:CMD.2.LIST", case: OK, to_state: SURFACEA.ERROR, cite: "client.js:25" }

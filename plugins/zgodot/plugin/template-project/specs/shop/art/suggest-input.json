@@ -1,0 +1,38 @@
+{
+    "feature": "shop",
+    "theme": "fantasy RPG gold & brown",
+    "primary_color": "#2d1b00",
+    "accent_color": "#ffd700",
+    "panel_style": "wooden merchant stall frame",
+    "mood": "warm, inviting, merchant",
+    "images": [
+        "previews/shop/bg_shop_dim.png",
+        "previews/shop/panel_shop_body.png",
+        "previews/shop/item_card_normal.png",
+        "previews/shop/item_card_selected.png",
+        "previews/shop/item_card_owned.png",
+        "previews/shop/tab_weapons.png",
+        "previews/shop/tab_armor.png",
+        "previews/shop/tab_potions.png"
+    ],
+    "signals": [
+        "item_purchased(item_id: String, quantity: int) → coin shower particle, gold label flash",
+        "panel_closed()                                  → play close animation then hide",
+        "gold_updated(new_gold: int)                    → flash LblGold yellow → white",
+        "state_changed(State.LOADING)                   → show Spinner, hide ItemGrid",
+        "state_changed(State.IDLE)                      → hide Spinner, fade in ItemGrid",
+        "state_changed(State.EMPTY)                     → show EmptyState illustration",
+        "state_changed(State.ERROR)                     → show ErrorPanel, shake animation",
+        "state_changed(State.CONFIRMING)                → dim PanelBody, show confirm overlay",
+        "state_changed(State.SUCCESS)                   → gold flash, owned badge appear"
+    ],
+    "interactions": [
+        "tap item card → scale 1.0→1.05→1.0, border highlight gold, Footer cập nhật",
+        "tap BtnBuy → scale press feedback, mở confirm dialog",
+        "tap BtnClose hoặc BgDim → close animation",
+        "switch tab → slide transition giữa các tab",
+        "scroll item list → smooth scroll không snap",
+        "tap BtnRetry (error state) → transition về LOADING"
+    ],
+    "description": "Panel dạng modal center màn hình với frame gỗ thương nhân. Grid 3 cột item cards với icon lớn, tên và giá gold. Tabs ở trên chia category. Footer cố định hiện item đã chọn và BtnBuy. Màu chủ đạo nâu gỗ (#2d1b00) với accent vàng gold (#ffd700). Đề xuất: item card có hiệu ứng hover glow vàng nhẹ; owned items có overlay tối + checkmark vàng; BtnBuy khi enabled có pulse glow vàng nhẹ."
+}

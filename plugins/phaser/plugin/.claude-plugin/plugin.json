@@ -1,0 +1,9 @@
+{
+  "name": "phaser",
+  "description": "Phaser 4 game development skills: game setup, scenes, sprites, animations, tweens, physics (Arcade and Matter), input, cameras, tilemaps, particles, filters, audio, and v3 to v4 migration.",
+  "version": "0.0.1",
+  "author": {
+    "name": "QuangDN"
+  },
+  "keywords": ["phaser", "game", "2d", "html5"]
+}

@@ -1,0 +1,39 @@
+# usecases.yaml — Use cases with optional diagram-rich fields.
+# REQUIRED per UC: id, actor, main_flow, cite.
+# REQUIRED per alt_flows item: id, kind, cite.
+# OPTIONAL per UC: preconditions, postconditions, main_flow_diagram, linked, alt_flows.
+# OPTIONAL per alt_flows item: desc, diagram.
+# Diagrams live INSIDE yaml string fields (main_flow_diagram / alt_flows[].diagram)
+# as mermaid sequenceDiagram literal-block strings — NOT as separate markdown files.
+usecases:
+  - id: "UC.{{name}}"
+    gdd_ref: "UC.{{name}}"
+    actor: "{{actor}}"
+    # optional — entity states required before UC executes
+    preconditions: "{{entity.X in state S; entity.Y exists}}"
+    # optional — entities written / events fired / UI surfaces reached after UC completes
+    postconditions: "{{entity.X → state S2; surface.Y shown}}"
+    main_flow: "{{1-line happy-path summary}}"
+    # optional — mermaid sequenceDiagram for the happy path (literal block string)
+    main_flow_diagram: |
+      sequenceDiagram
+        Actor->>System: {{CMD.xx request}}
+        System-->>Actor: {{CMD.xx response}}
+    alt_flows:
+      - id: "UC.{{name}}.{{alt}}"
+        kind: "{{edge|error}}"
+        desc: "{{short description of this branch}}"
+        # optional — mermaid sequenceDiagram for this branch (literal block string)
+        diagram: |
+          sequenceDiagram
+            Actor->>System: {{CMD.xx request}}
+            System-->>Actor: {{error / edge response}}
+        cite: "{{file:line}}"
+    # optional — anchor ids from protocol/entities/flows/ui referenced by this UC
+    linked:
+      - "{{CMD.xx.NAME}}"
+      - "{{entity.name}}"
+      - "{{surface.name}}"
+    cite: "{{file:line}}"
+
+dropped: []

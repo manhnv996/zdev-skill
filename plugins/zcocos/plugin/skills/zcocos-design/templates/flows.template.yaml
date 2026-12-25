@@ -1,0 +1,46 @@
+# flows.yaml — logic flows 1:1 from gdd flows.yaml. 1 unit: procedures[] = named algorithm
+#   (trigger handler / response handler / preparation / retry-timeout / persistence).
+# 1 handler = 1 cmd (số ít): `cmd` = cmd GỬI (trigger_handler) hoặc cmd NHẬN response (response_handler).
+# Procedure dùng ĐÚNG 1: steps[] (LINEAR) HOẶC branches[] (CÓ NHÁNH: mỗi outcome {case, condition?, steps[], cite}).
+#   response_handler hầu như luôn branches[] (server trả nhiều case); trigger_handler thường steps[].
+# reads[]/writes[] = entity id. cross_feature[] = cmd/call fan-out sang feature KHÁC.
+# Design additions: gdd_ref mirrors the gdd flows.yaml anchor id; module_path is the Godot module root.
+
+procedures:
+  # ── trigger_handler (send), thường LINEAR ──
+  - id: "CLIENT.Send{{Action}}"
+    gdd_ref: "CLIENT.Send{{Action}}"
+    owner: "{{Module}}"
+    module_path: "{{module_path}}"
+    kind: "trigger_handler"
+    cmd: "CMD.{{n}}.{{NAME}}"            # cmd nó GỬI
+    trigger: "{{cái khởi động: signal UI emit / lifecycle / timer}}"
+    note: "{{copied verbatim từ gdd procedure.note}}"
+    steps:
+      - { desc: "{{validate / build payload / gửi}}", reads: ["{{ENT.x}}"], cite: "{{file:line}}" }
+    cite: "{{file:line}}"
+
+  # ── response_handler (recv), CÓ NHÁNH ──
+  - id: "CLIENT.Handle{{Name}}Resp"
+    gdd_ref: "CLIENT.Handle{{Name}}Resp"
+    owner: "{{Module}}"
+    module_path: "{{module_path}}"
+    kind: "response_handler"
+    cmd: "CMD.{{n}}.{{NAME}}"            # cmd nó NHẬN response
+    trigger: "{{NAME}} response received"
+    note: "{{copied verbatim từ gdd procedure.note}}"
+    branches:
+      - case: "SUCCESS"
+        condition: "{{khi nào}}"
+        steps:
+          - { desc: "{{decode + cập nhật + đổi UI}}", writes: ["{{ENT.x}}"], cite: "{{file:line}}" }
+        cite: "{{file:line}}"
+      - case: "{{ERROR_CODE}}"
+        steps:
+          - { desc: "{{popup / báo lỗi}}", cite: "{{file:line}}" }
+        cite: "{{file:line}}"
+    cross_feature:
+      - { call: "{{otherFeatureRequest}}", target: "{{TARGET_FEATURE}}", trigger: "{{case}}", cite: "{{file:line}}" }
+    cite: "{{file:line}}"
+
+dropped: []

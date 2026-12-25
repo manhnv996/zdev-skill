@@ -1,0 +1,6 @@
+{"Type": "Node", "Content": {"Content": {"ObjectData": {
+  "Name": "sample", "ctype": "SingleNodeObjectData",
+  "Size": {"X": 100, "Y": 100},
+  "Children": [{"ctype": "ImageViewObjectData", "Name": "img",
+    "Size": {"X": 10, "Y": 10}, "Position": {"X": 0, "Y": 0},
+    "FileData": {"Path": "tex/sample.png"}}]}}}}

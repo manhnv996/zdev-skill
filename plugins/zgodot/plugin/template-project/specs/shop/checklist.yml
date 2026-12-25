@@ -1,0 +1,38 @@
+feature: shop
+design:
+  nodes:     pending   # specs/shop/design/nodes.md
+  flow:      pending   # specs/shop/design/flow.md
+  data:      pending   # specs/shop/design/data.yaml
+  protocol:  pending   # specs/shop/design/protocol.yaml
+  scenarios: pending   # specs/shop/design/scenarios.yaml
+  review:    pending   # specs/shop/design/review.md
+  grader:    pending
+code:
+  spec:      pending   # specs/shop/code/spec.md
+  plan:      pending   # specs/shop/code/plan.md
+  impl:      pending   # client/modules/shop/
+  test:      pending   # client/tests/shop/
+  testcases: pending   # specs/shop/code/testcases.md
+  review:    pending   # specs/shop/code/review.md
+  grader:    pending
+art:
+  preview:   pending   # client/preview/shop/PreviewShop.tscn
+  explore:   pending   # specs/shop/art/suggest-input.json
+  suggest:   pending   # specs/shop/art/art-suggest.md
+  plan:      pending   # specs/shop/art/plan.md
+  impl:      pending   # client/modules/shop/*.tscn
+  showcase:  pending   # client/preview/shop/ShowcaseShop.tscn
+  test:      pending   # specs/shop/art/test.md
+  review:    pending   # specs/shop/art/review.md
+  grader:    pending   # specs/shop/art/grader.md
+polish:
+  spec:      pending   # specs/shop/polish/spec.md
+  e2e:       pending   # specs/shop/polish/e2e.md
+  test:      pending   # specs/shop/polish/test.md
+  review:    pending   # specs/shop/polish/review.md
+  grader:    pending   # specs/shop/polish/grader.md
+review:
+  senior-art: pending  # specs/shop/review/senior-art.md
+  senior-dev: pending  # specs/shop/review/senior-dev.md
+  lead-art:   pending  # specs/shop/review/lead-art.md
+  lead-dev:   pending  # specs/shop/review/lead-dev.md

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["commands"],
+  "properties": {
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "gdd_ref", "cmd_id", "wiring", "note"],
+        "allOf": [
+          {
+            "$comment": "controller carried byte-exact from GDD; mandatory for client-sent CMDs (C2S/BOTH). Wrong/missing controller → server silently drops the packet.",
+            "if": {"properties": {"wiring": {"enum": ["C2S", "BOTH"]}}},
+            "then": {"required": ["controller"]}
+          },
+          {
+            "$comment": "single-channel CMD carries one fields[]; BOTH carries both legs (mirror GDD).",
+            "if": {"properties": {"wiring": {"enum": ["C2S", "S2C"]}}},
+            "then": {"required": ["fields"]}
+          },
+          {
+            "if": {"properties": {"wiring": {"const": "BOTH"}}},
+            "then": {"required": ["fields_c2s", "fields_s2c"]}
+          }
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "gdd_ref": {"type": "string"},
+          "cmd_id": {"type": "integer"},
+          "wiring": {"enum": ["C2S", "S2C", "BOTH"]},
+          "controller": {"type": "integer"},
+          "fields": {"type": "array", "items": {"$ref": "#/$defs/field_or_group"}},
+          "fields_c2s": {"type": "array", "items": {"$ref": "#/$defs/field_or_group"}},
+          "fields_s2c": {"type": "array", "items": {"$ref": "#/$defs/field_or_group"}},
+          "note": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "dropped": {"$ref": "#/$defs/dropped"}
+  },
+  "$defs": {
+    "field_or_group": {
+      "oneOf": [
+        {"$ref": "#/$defs/field"},
+        {"$ref": "#/$defs/group"}
+      ]
+    },
+    "field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "type", "cite"],
+      "properties": {
+        "name": {"type": "string"},
+        "type": {"enum": ["int", "long", "short", "byte", "float", "double", "string", "bool"]},
+        "gd_type": {"type": "string"},
+        "note": {"type": "string"},
+        "cite": {"type": "string"}
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["group", "fields"],
+      "properties": {
+        "group": {"type": "string"},
+        "repeat": {"type": "string"},
+        "when": {"type": "string"},
+        "note": {"type": "string"},
+        "fields": {"type": "array", "items": {"$ref": "#/$defs/field_or_group"}},
+        "cite": {"type": "string"}
+      }
+    },
+    "dropped": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["gdd_ref", "reason", "cite"],
+        "properties": {
+          "gdd_ref": {"type": "string"},
+          "reason": {"type": "string"},
+          "cite": {"type": "string"}
+        }
+      }
+    }
+  }
+}
