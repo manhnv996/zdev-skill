@@ -37,7 +37,9 @@ Thiếu công cụ mà agent không tự cài được thì ghi lại, làm ti�
 |---|---|---|
 | Client Cocos | `<ws>\Client` | `git clone https://gitlab.zingplay.com/bida2d/client.git` — dùng nhánh build mới nhất (nhánh 188 trở đi có bộ skill `dev-*` mới nhất; `master` cũ hơn) |
 | Client Godot | `<ws>\client_godot` | `git clone https://gitlab.zingplay.com/bida2d/godot.git client_godot` |
-| Server, ui_studio, language_tool | `<ws>\Server`, `<ws>\ui_studio`, `<ws>\language_tool` | Hỏi user URL (skill `dev-config`, `dev-ui-layout`, `dev-languagetool` đọc ở đúng các đường dẫn này) |
+| Server | `<ws>\Server` | `git clone https://gitlab.zingplay.com/bida2d/server_dev.git Server` (skill `dev-config` đọc config server ở đây) |
+| ui_studio | `<ws>\ui_studio` | `git clone https://gitlab.zingplay.com/bida2d/ui_studio.git` (project Cocos Studio, skill `dev-ui-layout`) |
+| language_tool | `<ws>\language_tool` | `git clone https://gitlab.zingplay.com/bida2d/language_tool.git` (Excel ngôn ngữ, skill `dev-languagetool`) |
 
 Repo đã có thì không clone lại; không tự pull / đổi nhánh khi repo có thay đổi chưa commit (báo user).
 
