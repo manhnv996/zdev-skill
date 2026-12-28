@@ -1,8 +1,8 @@
 # zgodot
 
 Skill tự viết cho client Godot của Bida, bản gốc trong repo `client_godot` (`.claude/skills`, giống `.agents/skills` và
-`plugins/bida2d-godot-skill-client/skills`). Cập nhật 25/12/2026 theo các file đang track trong git của `client_godot`
-(commit `b823f359`).
+`plugins/bida2d-godot-skill-client/skills`). Cập nhật 28/12/2026 theo các file đang track trong git của `client_godot`
+(commit `f78b7ca5`).
 
 - 9 skill `dev-godot-*` (feature, config, mock, art, languagetool, tracking, diagnose, qc-bug, pipeline-feature) và
   4 skill `bida2d-client-*` (plan, implement, validate, status).

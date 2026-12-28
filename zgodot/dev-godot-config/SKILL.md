@@ -125,10 +125,11 @@ Feature có nhiều file: mỗi file một class như trên, thêm một class g
 
 Lúc vào game server gửi danh sách config (1030), file nào lệch md5 thì client xin bản mới (1031). A/B test đổi config theo cách này, nên file không theo dõi sẽ chạy số của bản đóng gói dù người chơi thuộc nhóm test.
 
-**Khi nào dùng `follow_server`:** port thì mọi file (gốc nạp lại mọi file trong `_listJSON`, `_listJSONNew*` của `C/src/gamemgr/ConfigMgr.js`; `test_configs_follow_server` báo đỏ khi quên); feature mới thì khi design hay server nói có A/B test hoặc chỉnh số không cần build. Xem test đang có: `git -C <server> grep -n "<File>.json" <nhánh> -- conf/json/abtesting/testconfig`.
+**Khi nào dùng `follow_server`:** port thì mọi file (gốc nạp lại mọi file trong `_listJSON`, `_listJSONNew*`, `_listSkillJSON` của `C/src/gamemgr/ConfigMgr.js`; `test_configs_follow_server` báo đỏ khi quên); feature mới thì khi design hay server nói có A/B test hoặc chỉnh số không cần build. Xem test đang có: `git -C <server> grep -n "<File>.json" <nhánh> -- conf/json/abtesting/testconfig`.
 
 - Đọc giá trị theo từng lần gọi thì xong ở đây. Có giá trị tính sẵn từ config, hoặc UI đang mở cần làm mới, thì `reward.reloaded.connect(<hàm của module>)`; không dùng lambda giữ chính config (vòng tham chiếu, config không bao giờ được giải phóng).
 - Config nạp trễ (static, đọc ở lần mở màn đầu) thì `on_init` gọi `ServerConfig.register(REWARD_FILE, REWARD)`, mẫu `TreasureHuntMap.register_configs()`. Nhiều nơi cùng đọc một config thì giữ một bản tĩnh `shared()` ngay trong class, mẫu `BuyGoldConfig`; class khác đọc cùng file thì gọi `follow_server` cùng tên để hai bên không lệch bản.
+- Bảng dùng chung có sẵn (cơ, ngọc, kênh chơi, món trang trí, ô hòm, giá và tỉ lệ hòm, club) thì không chép file và không tạo class mới: gọi `StickCatalog`, `GemCatalog`, `ChannelCatalog`, `ShopCatalog`, hoặc `TableJSONConfig.rows("<tên file>")` với tên trong `game/scripts/shared/net/shared_config_files.gd`.
 - `init` phải trả `ERR_INVALID_DATA` khi sai dạng (C3): base dựa vào đó để bỏ bản server hỏng và quay về bản đóng gói. Kiểm cả từng dòng trước khi gán vào biến `Dictionary`: dòng sai dạng làm `init` dừng giữa chừng mà vẫn trả `OK`.
 
 ## Test
@@ -169,4 +170,6 @@ $G --headless --path game --script res://tests/features/run.gd -- --only=<id>
 | Đăng ký config ở autoload, `project.godot`, chỗ dùng chung | Module giữ instance, gọi trong `on_init` |
 | Trả `Dictionary` thô | Field và inner class có kiểu |
 | Module tự nghe `NetworkService.config_updated`, tự `ServerConfig.path_of` | `follow_server`, cần thì nối `reloaded` |
+| Chép số, danh sách từ file config vào `const` trong code (giá, tỉ lệ, thứ tự ô, mốc level), kể cả khi có ghi nguồn | Đọc từ config như gốc: grep getter gốc xem số lấy từ đâu. Test quét không bắt được lỗi này, tự rà `const` có comment dẫn `*.json` không phải layout |
+| Thấy gốc có bảng số viết cứng thì coi là nguồn của mọi chỗ | Xem màn đang port gọi hàm nào: `ChestData.ITEM_TOOLTIP_DATA` chỉ dùng cho ô quà, shop và Kho Hòm tính từ config |
 | Đọc file config bằng `JSON.parse_string` trong map, util, module, màn | Lớp con `BaseJSONConfig`; `test_configs_use_base` quét cả `scripts/`, không thêm file mới vào `HAND_READ` |
